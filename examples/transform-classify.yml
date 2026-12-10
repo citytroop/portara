@@ -1,0 +1,46 @@
+# Classify support tickets with a language model, after the rules have had their say:
+#   portara extract examples/transform-classify.yml --out tickets.ndjson
+#   portara transform examples/transform-classify.yml --in tickets.ndjson --out clean.ndjson
+# Needs ANTHROPIC_API_KEY in the environment (see apiKey below). Only the fields in
+# `send` leave the machine. A row the model cannot place stays in clean.ndjson with
+# categoryMethod 'unclassified', a note saying why and the flag 'needs-review'.
+# Columns of tickets/*.csv (comma-separated, header row):
+#   Opened (yyyy-MM-dd), Ticket (the ticket number), Subject (free text).
+version: 1
+pipeline: transform-classify
+source:
+  id: helpdesk
+  type: csv
+  path: ./tickets/*.csv
+  options:
+    header: { required: [Ticket, Subject] }
+  fields:
+    Opened: { type: date, pattern: yyyy-MM-dd }
+  fieldMap:
+    ticket: Ticket
+    openedOn: Opened
+    subject: Subject
+# The ticket number identifies a row, so a rerun updates it instead of adding it again.
+key: { fields: [ticket] }
+transforms:
+  # Rules first: free, exact and repeatable. Rows they place never reach the model.
+  - rules:
+      - when: "subject|lower|contains('invoice')"
+        set: { category: Billing, categoryGroup: Account, categoryMethod: rule }
+      - when: "subject|lower|contains('password')"
+        set: { category: Access, categoryGroup: Account, categoryMethod: rule }
+  # Rows still without a category go to the model, in batches, answers cached on disk.
+  - llm-classify:
+      instructions: ./classify/classify.md
+      taxonomy: ./classify/categories.yml # leave it out and the model proposes names, written to categories.discovered.yml
+      send: [subject, openedOn]
+      # Flags the model may attach to an answer, name: meaning. needs-review is always available.
+      flags:
+        urgent: the customer says their work is blocked or a deadline is at risk
+        duplicate: the ticket repeats an earlier ticket about the same problem
+        complaint: the customer is unhappy with the service, not only reporting a problem
+      minConfidence: 0.7
+      onLowConfidence: unclassified # or flag: keep the answer and add needs-review
+      # The SDK reads ANTHROPIC_API_KEY when apiKey is omitted. To use another variable:
+      # apiKey: ${env.MY_ANTHROPIC_KEY}
+exceptions: { maxRowErrors: 50 }

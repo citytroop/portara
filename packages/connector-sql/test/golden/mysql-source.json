@@ -1,0 +1,71 @@
+{
+  "cursor": {
+    "kind": "keyset",
+    "value": "2024-03-03T00:00:00.000Z"
+  },
+  "rows": [
+    {
+      "key": "28f6945bdb4a22b490dad3448d4fdc94b8a204d3386689449ba3c49401517413",
+      "payload": {
+        "amount": 12.5,
+        "big": "9007199254740993",
+        "booked_at": "2024-03-01T09:15:00.123456Z",
+        "data": "AP8Q",
+        "id": 1,
+        "note": "first"
+      }
+    },
+    {
+      "key": "9af28402ea2cf74a97c9082fdfb703f329c7f739d429a97b49c08cadbb718212",
+      "payload": {
+        "amount": 0.05,
+        "big": 42,
+        "booked_at": "2024-03-02T23:59:59.000Z",
+        "data": "aGVsbG8=",
+        "id": 2,
+        "note": null
+      }
+    },
+    {
+      "key": "6bef00c98737f6209d4c5653a1b9ea004b237d86996a8bccc8fa08fcdf42db1b",
+      "payload": {
+        "amount": 1000000,
+        "big": "-9007199254740993",
+        "booked_at": "2024-03-03T00:00:00.000Z",
+        "data": null,
+        "id": 3,
+        "note": "third"
+      }
+    }
+  ],
+  "stream": {
+    "cursorField": "booked_at",
+    "keyFields": ["id"],
+    "name": "g_src",
+    "schema": {
+      "properties": {
+        "amount": {
+          "type": "number"
+        },
+        "big": {
+          "type": "integer"
+        },
+        "booked_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "data": {
+          "type": ["string", "null"]
+        },
+        "id": {
+          "type": "integer"
+        },
+        "note": {
+          "type": ["string", "null"]
+        }
+      },
+      "type": "object"
+    },
+    "supportsIncremental": true
+  }
+}

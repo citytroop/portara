@@ -1,0 +1,240 @@
+{
+  "batches": [
+    {
+      "batchId": "b0",
+      "cursor": {
+        "kind": "file-watermark",
+        "value": "w1"
+      },
+      "rowCount": 4,
+      "seq": 0,
+      "streamId": "statement",
+      "type": "batch"
+    },
+    {
+      "batchId": "b1",
+      "cursor": {
+        "kind": "file-watermark",
+        "value": "w2"
+      },
+      "rowCount": 4,
+      "seq": 1,
+      "streamId": "statement",
+      "type": "batch"
+    }
+  ],
+  "end": {
+    "batches": 2,
+    "cursor": {
+      "kind": "file-watermark",
+      "value": "w2"
+    },
+    "finishedAt": "2026-01-02T00:01:00.000Z",
+    "rows": 8,
+    "type": "end"
+  },
+  "failedBatches": [
+    {
+      "batchId": "b0",
+      "cursor": {
+        "kind": "file-watermark",
+        "value": "w1"
+      },
+      "rowCount": 0,
+      "seq": 0,
+      "streamId": "statement",
+      "type": "batch"
+    },
+    {
+      "batchId": "b1",
+      "cursor": {
+        "kind": "file-watermark",
+        "value": "w2"
+      },
+      "rowCount": 0,
+      "seq": 1,
+      "streamId": "statement",
+      "type": "batch"
+    }
+  ],
+  "failedEnd": {
+    "batches": 2,
+    "cursor": {
+      "kind": "file-watermark",
+      "value": "w2"
+    },
+    "finishedAt": "2026-01-02T00:01:00.000Z",
+    "rows": 0,
+    "type": "end"
+  },
+  "failures": [],
+  "rows": [
+    {
+      "meta": {
+        "batchId": "b0",
+        "extractedAt": "2026-01-02T00:00:00.000Z",
+        "idempotencyKey": "golden-0",
+        "ordinal": 0,
+        "runId": "extract-run",
+        "sourceId": "bank",
+        "streamId": "statement"
+      },
+      "payload": {
+        "Amount": "1.234,50",
+        "Amount GBP": "1,100.00",
+        "Date": "05/01/2026",
+        "Merchant": "TESCO STORES 3412",
+        "category": "groceries"
+      }
+    },
+    {
+      "meta": {
+        "batchId": "b0",
+        "extractedAt": "2026-01-02T00:00:00.000Z",
+        "idempotencyKey": "golden-1",
+        "ordinal": 1,
+        "runId": "extract-run",
+        "sourceId": "bank",
+        "streamId": "statement"
+      },
+      "payload": {
+        "Amount": "-45,90",
+        "Amount GBP": "-40.10",
+        "Date": "06/01/2026",
+        "Merchant": "Shell Fuel",
+        "category": "transport"
+      }
+    },
+    {
+      "meta": {
+        "batchId": "b0",
+        "extractedAt": "2026-01-02T00:00:00.000Z",
+        "idempotencyKey": "golden-2",
+        "ordinal": 2,
+        "runId": "extract-run",
+        "sourceId": "bank",
+        "streamId": "statement"
+      },
+      "payload": {
+        "Amount": "0,00",
+        "Amount GBP": "0.00",
+        "Date": "07/01/2026",
+        "Merchant": "Refund Pending",
+        "category": "Other",
+        "categoryConfidence": 0.92,
+        "categoryDetail": null,
+        "categoryGroup": "Expenses",
+        "categoryMethod": "llm",
+        "categoryNote": "recorded answer",
+        "flags": []
+      }
+    },
+    {
+      "meta": {
+        "batchId": "b0",
+        "extractedAt": "2026-01-02T00:00:00.000Z",
+        "idempotencyKey": "golden-3",
+        "ordinal": 3,
+        "runId": "extract-run",
+        "sourceId": "bank",
+        "streamId": "statement"
+      },
+      "payload": {
+        "Amount": "12,00",
+        "Amount GBP": "10.50",
+        "Date": "08/01/2026",
+        "category": null,
+        "categoryConfidence": null,
+        "categoryDetail": null,
+        "categoryGroup": null,
+        "categoryMethod": "unclassified",
+        "categoryNote": "no send field present",
+        "flags": ["needs-review"]
+      }
+    },
+    {
+      "meta": {
+        "batchId": "b1",
+        "extractedAt": "2026-01-02T00:00:00.000Z",
+        "idempotencyKey": "golden-4",
+        "ordinal": 4,
+        "runId": "extract-run",
+        "sourceId": "bank",
+        "streamId": "statement"
+      },
+      "payload": {
+        "Amount": "-3,20",
+        "Amount GBP": "-2.80",
+        "Date": "09/01/2026",
+        "Merchant": "tesco express",
+        "category": "groceries"
+      }
+    },
+    {
+      "meta": {
+        "batchId": "b1",
+        "extractedAt": "2026-01-02T00:00:00.000Z",
+        "idempotencyKey": "golden-5",
+        "ordinal": 5,
+        "runId": "extract-run",
+        "sourceId": "bank",
+        "streamId": "statement"
+      },
+      "payload": {
+        "Amount": "2.000,00",
+        "Amount GBP": "1,750.00",
+        "Date": "10/01/2026",
+        "Merchant": "Unknown Vendor",
+        "category": "Other",
+        "categoryConfidence": 0.92,
+        "categoryDetail": null,
+        "categoryGroup": "Expenses",
+        "categoryMethod": "llm",
+        "categoryNote": "recorded answer",
+        "flags": []
+      }
+    },
+    {
+      "meta": {
+        "batchId": "b1",
+        "extractedAt": "2026-01-02T00:00:00.000Z",
+        "idempotencyKey": "golden-6",
+        "ordinal": 6,
+        "runId": "extract-run",
+        "sourceId": "bank",
+        "streamId": "statement"
+      },
+      "payload": {
+        "Amount": "n/a",
+        "Amount GBP": "n/a",
+        "Date": "31/02/2026",
+        "Merchant": "Poison Row",
+        "category": null,
+        "categoryConfidence": null,
+        "categoryDetail": null,
+        "categoryGroup": null,
+        "categoryMethod": "unclassified",
+        "categoryNote": "no answer from the model",
+        "flags": ["needs-review"]
+      }
+    },
+    {
+      "meta": {
+        "batchId": "b1",
+        "extractedAt": "2026-01-02T00:00:00.000Z",
+        "idempotencyKey": "golden-7",
+        "ordinal": 7,
+        "runId": "extract-run",
+        "sourceId": "bank",
+        "streamId": "statement"
+      },
+      "payload": {
+        "Amount": "-3,20",
+        "Amount GBP": "-2.80",
+        "Date": "12/01/2026",
+        "Merchant": "tesco express",
+        "category": "groceries"
+      }
+    }
+  ]
+}

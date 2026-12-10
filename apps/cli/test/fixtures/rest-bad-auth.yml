@@ -1,0 +1,12 @@
+# A `type: rest` pipeline whose connector block names an auth strategy the
+# manifest does not offer: valid against the pipeline schema, invalid against
+# the connector's own configSchema.
+version: 1
+pipeline: bad-auth
+source:
+  id: api
+  type: rest
+  baseUrl: https://api.example.com
+  auth: { strategy: magic }
+  streams:
+    - { name: items, request: { path: /items } }

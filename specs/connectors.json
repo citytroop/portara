@@ -1,0 +1,5153 @@
+[
+  {
+    "manifestVersion": 1,
+    "id": "rest",
+    "kind": "source",
+    "interface": "api",
+    "displayName": "Generic REST API",
+    "version": "0.0.0",
+    "description": "Extracts records from JSON REST endpoints with declarative auth, pagination, windows and keys. Raw responses are cached on disk.",
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "required": ["baseUrl", "streams"],
+      "additionalProperties": false,
+      "properties": {
+        "baseUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Prefix for every stream request path."
+        },
+        "auth": {
+          "type": "object",
+          "required": ["strategy"],
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["strategy"],
+              "properties": {
+                "strategy": {
+                  "const": "none"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["strategy", "in", "name", "value"],
+              "properties": {
+                "strategy": {
+                  "const": "api-key"
+                },
+                "in": {
+                  "enum": ["header", "query"],
+                  "description": "Where the key is sent."
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Header or query parameter name."
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Use ${env.NAME}; never commit the value.",
+                  "x-portara": {
+                    "ask": "secret"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["strategy", "token"],
+              "properties": {
+                "strategy": {
+                  "const": "bearer"
+                },
+                "token": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Static bearer token. Use ${env.NAME}; never commit the value.",
+                  "x-portara": {
+                    "ask": "secret"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["strategy", "token"],
+              "properties": {
+                "strategy": {
+                  "const": "signed-bearer"
+                },
+                "token": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "API key sent as the bearer token. Use ${env.NAME}; never commit the value.",
+                  "x-portara": {
+                    "ask": "secret"
+                  }
+                },
+                "privateKeyPath": {
+                  "type": "string",
+                  "description": "Unencrypted Ed25519 PEM file path (preferred)."
+                },
+                "privateKey": {
+                  "type": "string",
+                  "description": "Unencrypted Ed25519 PEM text via ${env.KEY}.",
+                  "x-portara": {
+                    "ask": "secret"
+                  }
+                },
+                "timestampHeader": {
+                  "type": "string",
+                  "description": "Default \"X-Timestamp\"."
+                },
+                "signatureHeader": {
+                  "type": "string",
+                  "description": "Default \"X-Signature\"."
+                }
+              },
+              "oneOf": [
+                {
+                  "required": ["privateKeyPath"]
+                },
+                {
+                  "required": ["privateKey"]
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["strategy", "tokenUrl", "clientId", "clientSecret"],
+              "properties": {
+                "strategy": {
+                  "const": "oauth2-client-credentials"
+                },
+                "tokenUrl": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Token endpoint URL."
+                },
+                "clientId": {
+                  "type": "string",
+                  "description": "OAuth client id."
+                },
+                "clientSecret": {
+                  "type": "string",
+                  "description": "OAuth client secret. Use ${env.NAME}; never commit the value.",
+                  "x-portara": {
+                    "ask": "secret"
+                  }
+                },
+                "scope": {
+                  "type": "string",
+                  "description": "Space-separated OAuth scopes to request."
+                },
+                "audience": {
+                  "type": "string",
+                  "description": "OAuth audience parameter, if the authorization server requires one."
+                },
+                "credentials": {
+                  "enum": ["basic", "body"],
+                  "description": "'basic': client_id/client_secret sent as HTTP Basic auth (default). 'body': sent in the form body."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["strategy", "issuer", "audience"],
+              "properties": {
+                "strategy": {
+                  "const": "jwt-rs256"
+                },
+                "privateKeyPath": {
+                  "type": "string",
+                  "description": "PEM file path (preferred)."
+                },
+                "privateKey": {
+                  "type": "string",
+                  "description": "PEM text via ${env.KEY}.",
+                  "x-portara": {
+                    "ask": "secret"
+                  }
+                },
+                "keyId": {
+                  "type": "string",
+                  "description": "JWT header kid."
+                },
+                "issuer": {
+                  "type": "string",
+                  "description": "JWT iss claim."
+                },
+                "audience": {
+                  "type": "string",
+                  "description": "JWT aud claim."
+                },
+                "ttlSeconds": {
+                  "type": "integer",
+                  "minimum": 60,
+                  "maximum": 86400,
+                  "description": "Default 3600."
+                },
+                "claims": {
+                  "type": "object",
+                  "description": "Extra JWT claims."
+                }
+              },
+              "oneOf": [
+                {
+                  "required": ["privateKeyPath"]
+                },
+                {
+                  "required": ["privateKey"]
+                }
+              ]
+            }
+          ],
+          "description": "Auth strategy; default none."
+        },
+        "pagination": {
+          "type": "object",
+          "required": ["strategy"],
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["strategy"],
+              "properties": {
+                "strategy": {
+                  "const": "none"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["strategy"],
+              "properties": {
+                "strategy": {
+                  "const": "page"
+                },
+                "param": {
+                  "type": "string",
+                  "description": "Default \"page\"."
+                },
+                "sizeParam": {
+                  "type": "string",
+                  "description": "Default \"per_page\". Empty string: send no page-size parameter at all, for an API that has none (OBIE v1); `size` then only decides when a page counts as short."
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Default 100."
+                },
+                "start": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Default 1."
+                },
+                "totalPagesPath": {
+                  "type": "string",
+                  "description": "JSONPath to a total-pages number, e.g. $.meta.totalPages. Required when `stopAt` is \"total-pages\", and it must resolve on every page to a non-negative integer (a stringified integer such as \"2\" is accepted); anything else fails the read rather than falling back to short-page paging."
+                },
+                "stopAt": {
+                  "enum": ["short-page", "total-pages"],
+                  "description": "'short-page': stop when a page returns fewer than `size` records (default). 'total-pages': stop using `totalPagesPath`, which must then be set and resolve to an integer on every page — a missing or non-numeric total fails the read."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["strategy"],
+              "properties": {
+                "strategy": {
+                  "const": "offset"
+                },
+                "param": {
+                  "type": "string",
+                  "description": "Default \"offset\"."
+                },
+                "sizeParam": {
+                  "type": "string",
+                  "description": "Default \"limit\"."
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Default 100."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["strategy", "tokenPath", "param"],
+              "properties": {
+                "strategy": {
+                  "const": "cursor"
+                },
+                "tokenPath": {
+                  "type": "string",
+                  "description": "e.g. $.next_cursor"
+                },
+                "param": {
+                  "type": "string",
+                  "description": "Query parameter the cursor token is sent as."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["strategy"],
+              "properties": {
+                "strategy": {
+                  "const": "continuation-key"
+                },
+                "tokenPath": {
+                  "type": "string",
+                  "description": "Default \"$.continuation_key\"."
+                },
+                "param": {
+                  "type": "string",
+                  "description": "Default \"continuation_key\"."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["strategy", "fieldPath", "param", "sizeParam", "size"],
+              "properties": {
+                "strategy": {
+                  "const": "last-record"
+                },
+                "fieldPath": {
+                  "type": "string",
+                  "description": "JSONPath evaluated against the last record, e.g. $.created_at"
+                },
+                "param": {
+                  "type": "string",
+                  "description": "Query parameter set to the last record's field value on the next request, e.g. `to`."
+                },
+                "sizeParam": {
+                  "type": "string",
+                  "description": "Page-size query parameter."
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000,
+                  "description": "Page size; a full page (this many records) triggers another request."
+                }
+              }
+            }
+          ],
+          "description": "Pagination strategy; default none."
+        },
+        "cache": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Disk cache for raw responses.",
+          "properties": {
+            "mode": {
+              "enum": ["read-through", "replay", "record", "off"],
+              "default": "read-through",
+              "description": "read-through: serve from disk when fresh; replay: never touch the network; record: always fetch and write; off."
+            },
+            "ttl": {
+              "type": "string",
+              "pattern": "^[0-9]+(ms|s|m|h|d)$",
+              "description": "Duration string: an integer followed by ms, s, m, h, or d — e.g. 12h, 30m, 500ms.",
+              "default": "12h"
+            }
+          }
+        },
+        "rateLimit": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Caps on outbound request rate for this connector.",
+          "properties": {
+            "maxCallsPerDay": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Per stream (e.g. one per account when a profile plans one stream per account), per UTC day, persisted across runs."
+            },
+            "minIntervalMs": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "description": "Minimum milliseconds between consecutive requests."
+            }
+          }
+        },
+        "retry": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Retry policy for failed requests, with exponential backoff.",
+          "properties": {
+            "maxAttempts": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 5,
+              "description": "Maximum number of attempts before giving up."
+            },
+            "baseDelayMs": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 500,
+              "description": "Initial backoff delay in milliseconds."
+            },
+            "maxDelayMs": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 30000,
+              "description": "Upper bound on the backoff delay in milliseconds."
+            }
+          }
+        },
+        "incremental": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Folded in from the pipeline incremental: block.",
+          "properties": {
+            "cursorField": {
+              "type": "string",
+              "description": "Field to read the cursor value from; may be overridden per stream.",
+              "x-portara": {
+                "ask": "column"
+              }
+            },
+            "overlap": {
+              "type": "string",
+              "pattern": "^[0-9]+(ms|s|m|h|d)$",
+              "description": "How far before the last cursor a resume re-reads, e.g. 1h. Default 1 day for a stream with a cursor field: the batch cursor is the running maximum of that field, so an API that does not return rows in cursor order needs the overlap to get the rows below it back. Set 0s only when the source is ordered by the cursor field."
+            },
+            "overlapDays": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Whole days to re-read before the last cursor, as an alternative to `overlap`. Default 1 for a stream with a cursor field."
+            },
+            "start": {
+              "type": "string",
+              "minLength": 1,
+              "description": "First window start when there is no cursor yet, or for every read when `portara extract --since` is given: an ISO date or date-time."
+            },
+            "overlapRows": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Extra rows to re-read before the last cursor, as an alternative to `overlap`."
+            }
+          }
+        },
+        "key": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Folded in from the pipeline key: block.",
+          "properties": {
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "description": "Natural key field names, used instead of a content hash."
+            },
+            "strategy": {
+              "type": "string",
+              "description": "Key strategy name, when neither `fields` nor the engine's default applies."
+            }
+          }
+        },
+        "streams": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The streams this engine extracts, one HTTP request shape each.",
+          "items": {
+            "type": "object",
+            "required": ["name", "request"],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]*$",
+                "description": "Stream name, used in `type: rest` pipeline configs and NDJSON streamId."
+              },
+              "request": {
+                "type": "object",
+                "required": ["path"],
+                "additionalProperties": false,
+                "description": "The HTTP request that reads this stream.",
+                "properties": {
+                  "method": {
+                    "enum": ["GET", "POST"],
+                    "default": "GET",
+                    "description": "HTTP method. Default GET."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "Request path appended to `baseUrl`."
+                  },
+                  "query": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "description": "Values may use {{ window.from }}, {{ window.to }}, {{ window.today }}; an array repeats the parameter (state=a&state=b)."
+                  },
+                  "headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Static request headers."
+                  },
+                  "body": {
+                    "description": "JSON body, sent as application/json."
+                  },
+                  "form": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Form-encoded body."
+                  }
+                }
+              },
+              "records": {
+                "type": "string",
+                "default": "$",
+                "description": "JSONPath to the record array."
+              },
+              "keyFields": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "description": "Declared natural key field names for this stream; omit to use a content hash key.",
+                "x-portara": {
+                  "ask": "columns"
+                }
+              },
+              "cursorField": {
+                "type": "string",
+                "description": "Overrides incremental.cursorField for this stream.",
+                "x-portara": {
+                  "ask": "column"
+                }
+              },
+              "window": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Incremental window bounds available to `{{ window.* }}` template expressions.",
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "description": "First `window.from` when there is no cursor yet (ISO date or date-time)."
+                  },
+                  "format": {
+                    "enum": ["date", "date-time"],
+                    "default": "date",
+                    "description": "How `{{ window.from }}` renders. Default `date` (YYYY-MM-DD)."
+                  },
+                  "zone": {
+                    "enum": ["utc", "none"],
+                    "default": "utc",
+                    "description": "Zone suffix of rendered date-times: 'utc' appends Z (default); 'none' omits it (2026-09-24T23:59:59), for APIs that reject a zone."
+                  }
+                }
+              },
+              "retainRaw": {
+                "type": "boolean",
+                "default": false,
+                "description": "Retain the raw record in meta.raw. Default false."
+              }
+            }
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "incremental": true,
+      "cursorKinds": ["timestamp", "none"],
+      "declaredSchema": false,
+      "rawResponseCache": true
+    },
+    "strategies": {
+      "auth": [
+        {
+          "id": "none",
+          "description": "No authentication.",
+          "paramsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          }
+        },
+        {
+          "id": "api-key",
+          "description": "Static API key sent as a header or query parameter.",
+          "paramsSchema": {
+            "type": "object",
+            "required": ["in", "name", "value"],
+            "additionalProperties": false,
+            "properties": {
+              "in": {
+                "enum": ["header", "query"],
+                "description": "Where the key is sent."
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Header or query parameter name."
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Use ${env.NAME}; never commit the value.",
+                "x-portara": {
+                  "ask": "secret"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "bearer",
+          "description": "Static bearer token in the Authorization header.",
+          "paramsSchema": {
+            "type": "object",
+            "required": ["token"],
+            "additionalProperties": false,
+            "properties": {
+              "token": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Static bearer token. Use ${env.NAME}; never commit the value.",
+                "x-portara": {
+                  "ask": "secret"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "signed-bearer",
+          "description": "Bearer API key plus an Ed25519 signature of timestamp + METHOD + path + query + body. Sends Authorization: Bearer <token>, X-Timestamp and X-Signature (base64); header names are overridable.",
+          "paramsSchema": {
+            "type": "object",
+            "required": ["token"],
+            "additionalProperties": false,
+            "properties": {
+              "token": {
+                "type": "string",
+                "minLength": 1,
+                "description": "API key sent as the bearer token. Use ${env.NAME}; never commit the value.",
+                "x-portara": {
+                  "ask": "secret"
+                }
+              },
+              "privateKeyPath": {
+                "type": "string",
+                "description": "Unencrypted Ed25519 PEM file path (preferred)."
+              },
+              "privateKey": {
+                "type": "string",
+                "description": "Unencrypted Ed25519 PEM text via ${env.KEY}.",
+                "x-portara": {
+                  "ask": "secret"
+                }
+              },
+              "timestampHeader": {
+                "type": "string",
+                "description": "Default \"X-Timestamp\"."
+              },
+              "signatureHeader": {
+                "type": "string",
+                "description": "Default \"X-Signature\"."
+              }
+            },
+            "oneOf": [
+              {
+                "required": ["privateKeyPath"]
+              },
+              {
+                "required": ["privateKey"]
+              }
+            ]
+          }
+        },
+        {
+          "id": "oauth2-client-credentials",
+          "description": "OAuth 2.0 client-credentials grant; the access token is fetched once and refreshed before expiry.",
+          "paramsSchema": {
+            "type": "object",
+            "required": ["tokenUrl", "clientId", "clientSecret"],
+            "additionalProperties": false,
+            "properties": {
+              "tokenUrl": {
+                "type": "string",
+                "format": "uri",
+                "description": "Token endpoint URL."
+              },
+              "clientId": {
+                "type": "string",
+                "description": "OAuth client id."
+              },
+              "clientSecret": {
+                "type": "string",
+                "description": "OAuth client secret. Use ${env.NAME}; never commit the value.",
+                "x-portara": {
+                  "ask": "secret"
+                }
+              },
+              "scope": {
+                "type": "string",
+                "description": "Space-separated OAuth scopes to request."
+              },
+              "audience": {
+                "type": "string",
+                "description": "OAuth audience parameter, if the authorization server requires one."
+              },
+              "credentials": {
+                "enum": ["basic", "body"],
+                "description": "'basic': client_id/client_secret sent as HTTP Basic auth (default). 'body': sent in the form body."
+              }
+            }
+          }
+        },
+        {
+          "id": "jwt-rs256",
+          "description": "Self-signed RS256 JWT bearer: iss/aud/iat/exp claims signed with your private key.",
+          "paramsSchema": {
+            "type": "object",
+            "required": ["issuer", "audience"],
+            "additionalProperties": false,
+            "properties": {
+              "privateKeyPath": {
+                "type": "string",
+                "description": "PEM file path (preferred)."
+              },
+              "privateKey": {
+                "type": "string",
+                "description": "PEM text via ${env.KEY}.",
+                "x-portara": {
+                  "ask": "secret"
+                }
+              },
+              "keyId": {
+                "type": "string",
+                "description": "JWT header kid."
+              },
+              "issuer": {
+                "type": "string",
+                "description": "JWT iss claim."
+              },
+              "audience": {
+                "type": "string",
+                "description": "JWT aud claim."
+              },
+              "ttlSeconds": {
+                "type": "integer",
+                "minimum": 60,
+                "maximum": 86400,
+                "description": "Default 3600."
+              },
+              "claims": {
+                "type": "object",
+                "description": "Extra JWT claims."
+              }
+            },
+            "oneOf": [
+              {
+                "required": ["privateKeyPath"]
+              },
+              {
+                "required": ["privateKey"]
+              }
+            ]
+          }
+        }
+      ],
+      "pagination": [
+        {
+          "id": "none",
+          "description": "Single request per stream.",
+          "paramsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          }
+        },
+        {
+          "id": "page",
+          "description": "Page-number parameter; stops when a page returns fewer than `size` records.",
+          "paramsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "param": {
+                "type": "string",
+                "description": "Default \"page\"."
+              },
+              "sizeParam": {
+                "type": "string",
+                "description": "Default \"per_page\". Empty string: send no page-size parameter at all, for an API that has none (OBIE v1); `size` then only decides when a page counts as short."
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Default 100."
+              },
+              "start": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Default 1."
+              },
+              "totalPagesPath": {
+                "type": "string",
+                "description": "JSONPath to a total-pages number, e.g. $.meta.totalPages. Required when `stopAt` is \"total-pages\", and it must resolve on every page to a non-negative integer (a stringified integer such as \"2\" is accepted); anything else fails the read rather than falling back to short-page paging."
+              },
+              "stopAt": {
+                "enum": ["short-page", "total-pages"],
+                "description": "'short-page': stop when a page returns fewer than `size` records (default). 'total-pages': stop using `totalPagesPath`, which must then be set and resolve to an integer on every page — a missing or non-numeric total fails the read."
+              }
+            }
+          }
+        },
+        {
+          "id": "offset",
+          "description": "Offset/limit parameters; stops when a page returns fewer than `size` records.",
+          "paramsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "param": {
+                "type": "string",
+                "description": "Default \"offset\"."
+              },
+              "sizeParam": {
+                "type": "string",
+                "description": "Default \"limit\"."
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Default 100."
+              }
+            }
+          }
+        },
+        {
+          "id": "cursor",
+          "description": "Opaque token read from the response body (JSONPath) and sent as a query parameter; stops when absent.",
+          "paramsSchema": {
+            "type": "object",
+            "required": ["tokenPath", "param"],
+            "additionalProperties": false,
+            "properties": {
+              "tokenPath": {
+                "type": "string",
+                "description": "e.g. $.next_cursor"
+              },
+              "param": {
+                "type": "string",
+                "description": "Query parameter the cursor token is sent as."
+              }
+            }
+          }
+        },
+        {
+          "id": "continuation-key",
+          "description": "An opaque `continuation_key` read from the response body and sent back as a query parameter.",
+          "paramsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tokenPath": {
+                "type": "string",
+                "description": "Default \"$.continuation_key\"."
+              },
+              "param": {
+                "type": "string",
+                "description": "Default \"continuation_key\"."
+              }
+            }
+          }
+        },
+        {
+          "id": "last-record",
+          "description": "When a page is full, the next request sets `param` (e.g. `to`) to a field of the last record (e.g. its created_at).",
+          "paramsSchema": {
+            "type": "object",
+            "required": ["fieldPath", "param", "sizeParam", "size"],
+            "additionalProperties": false,
+            "properties": {
+              "fieldPath": {
+                "type": "string",
+                "description": "JSONPath evaluated against the last record, e.g. $.created_at"
+              },
+              "param": {
+                "type": "string",
+                "description": "Query parameter set to the last record's field value on the next request, e.g. `to`."
+              },
+              "sizeParam": {
+                "type": "string",
+                "description": "Page-size query parameter."
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000,
+                "description": "Page size; a full page (this many records) triggers another request."
+              }
+            }
+          }
+        }
+      ]
+    },
+    "examples": [
+      {
+        "title": "Paged JSON API with a bearer token and an updated_at cursor",
+        "config": {
+          "baseUrl": "https://api.example.com",
+          "auth": {
+            "strategy": "bearer",
+            "token": "${env.API_TOKEN}"
+          },
+          "pagination": {
+            "strategy": "page",
+            "param": "page",
+            "sizeParam": "per_page",
+            "size": 100
+          },
+          "incremental": {
+            "cursorField": "updated_at",
+            "overlap": "1h"
+          },
+          "streams": [
+            {
+              "name": "customers",
+              "request": {
+                "path": "/customers",
+                "query": {
+                  "updated_since": "{{ window.from }}"
+                }
+              },
+              "records": "$.data[*]",
+              "keyFields": ["id"],
+              "window": {
+                "start": "2026-01-01",
+                "format": "date-time"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "origin": "builtin"
+  },
+  {
+    "manifestVersion": 1,
+    "id": "csv",
+    "kind": "source",
+    "interface": "file",
+    "displayName": "CSV files",
+    "version": "0.0.0",
+    "description": "Reads delimited text files with a declared encoding, header row and per-column types; infers the rest.",
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "required": ["path"],
+      "additionalProperties": false,
+      "$defs": {
+        "fieldMapExpression": {
+          "description": "A column name, or an object with exactly one operation. Inside an operation a bare string is always a column name.",
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value of this column. Text is trimmed; blank text is null."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["from"],
+              "description": "The value of a column, or of a nested field given as a list of names.",
+              "properties": {
+                "from": {
+                  "description": "A column name, or a list of names leading into a nested object.",
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  ]
+                },
+                "optional": {
+                  "type": "boolean",
+                  "description": "A column the file does not have gives null instead of rejecting the row."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["const"],
+              "description": "A fixed value.",
+              "properties": {
+                "const": {
+                  "description": "The value: text, a number or a boolean.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["negate"],
+              "description": "The value with its sign flipped; with `when`, only when the indicator says so.",
+              "properties": {
+                "negate": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "A number or a decimal."
+                },
+                "when": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "The indicator. Its value must be listed in `negative` or `positive`, or the row is rejected."
+                },
+                "negative": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "description": "An indicator value.",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "description": "Indicator values that flip the sign."
+                },
+                "positive": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "description": "An indicator value.",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "description": "Indicator values that keep the sign."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["concat"],
+              "description": "The values joined as text; nulls are skipped.",
+              "properties": {
+                "concat": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/fieldMapExpression"
+                  },
+                  "description": "The parts, in order."
+                },
+                "separator": {
+                  "type": "string",
+                  "description": "Text placed between the parts. Default none."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["lookup"],
+              "description": "The table value for the input. No match and no default rejects the row.",
+              "properties": {
+                "lookup": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "The value to translate."
+                },
+                "table": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "description": "The translated value.",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "description": "Input value → output value."
+                },
+                "default": {
+                  "description": "The result when the input is null or has no entry.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["capture"],
+              "description": "One group of a regular expression match; null when the text does not match.",
+              "properties": {
+                "capture": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "The text to match."
+                },
+                "pattern": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A JavaScript regular expression."
+                },
+                "group": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "The group to take. Default 1."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["first"],
+              "description": "The first value that is not null.",
+              "properties": {
+                "first": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/fieldMapExpression"
+                  },
+                  "description": "The candidates, in order."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            }
+          ]
+        }
+      },
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A file path or glob, relative to the working directory. Matches are read in name order."
+        },
+        "stream": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stream name. Default: the source id."
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "CSV parsing options.",
+          "properties": {
+            "encoding": {
+              "type": "string",
+              "default": "utf-8",
+              "description": "WHATWG encoding label: utf-8, windows-1253, latin1, utf-16le, …"
+            },
+            "delimiter": {
+              "type": "string",
+              "minLength": 1,
+              "default": ",",
+              "description": "Field delimiter."
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1,
+              "default": "\"",
+              "description": "Quote character."
+            },
+            "escape": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1,
+              "default": "\"",
+              "description": "Escape character inside quoted cells."
+            },
+            "relaxColumnCount": {
+              "type": "boolean",
+              "default": false,
+              "description": "A row with fewer cells than the header gets nulls instead of failing."
+            },
+            "headerRow": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 1,
+              "description": "1-based row of the column names; rows above it are ignored. 0 = no header, then `columns` is required."
+            },
+            "header": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["required"],
+              "description": "Locate the header by content instead of headerRow: the first row, within searchRows, that holds every required name. For a layout with a title block. Cannot be combined with a headerRow other than 1.",
+              "properties": {
+                "required": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1,
+                  "description": "Column names the header row must hold.",
+                  "x-portara": {
+                    "ask": "columns"
+                  }
+                },
+                "searchRows": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "default": 20,
+                  "description": "Rows searched from the top of the file."
+                }
+              }
+            },
+            "columns": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "description": "Column names when there is no header, or to override the header."
+            },
+            "nullTokens": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [""],
+              "description": "Cell values read as null. Default [\"\"]."
+            }
+          }
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["type"],
+            "description": "How one column is typed. Undeclared columns pass through unchanged.",
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "string",
+                    "description": "Keep the value as text."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "integer",
+                    "description": "A JSON number; values outside ±(2^53 − 1) fail."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "number",
+                    "description": "A floating-point JSON number. Never use for money."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "decimal",
+                    "description": "A decimal string with a \".\" separator, no grouping, no exponent."
+                  },
+                  "decimalSeparator": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1,
+                    "description": "Decimal separator in the text. Default \".\"."
+                  },
+                  "groupSeparator": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1,
+                    "description": "Thousands separator in the text. Default none."
+                  },
+                  "locale": {
+                    "enum": ["en", "de", "el", "fr"],
+                    "description": "Shorthand for both separators: en (. ,), de/el (, .), fr (, space)."
+                  },
+                  "scale": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12,
+                    "description": "Fixed number of decimals in the output. Required for a meaningful scale from XLSX numeric cells."
+                  },
+                  "impliedDecimals": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12,
+                    "description": "The text is digits only (optional leading sign) and its last n digits are decimals: 000000012345 with 2 is 123.45. Text with a separator fails."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "boolean",
+                    "description": "A JSON boolean."
+                  },
+                  "trueTokens": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Values read as true. Default true, yes, y, 1."
+                  },
+                  "falseTokens": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Values read as false. Default false, no, n, 0."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "date",
+                    "description": "A yyyy-MM-dd string."
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "description": "Tokens yyyy yy MM M MMM dd d. Default yyyy-MM-dd. XLSX date cells need no pattern."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "datetime",
+                    "description": "An ISO-8601 UTC string."
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "description": "Tokens yyyy yy MM M MMM dd d HH mm ss SSS. Default ISO-8601. XLSX date cells need no pattern."
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "description": "IANA zone applied when the text carries no offset. Default UTC."
+                  }
+                }
+              }
+            ]
+          },
+          "description": "Per-column types. Only declare the columns whose type matters."
+        },
+        "fieldMap": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/fieldMapExpression"
+          },
+          "description": "Output field → how to build it from the typed record. With a fieldMap the record holds only the mapped fields; a dot in a name builds a nested object. Runs before the key is computed, so key.fields name output fields."
+        },
+        "onError": {
+          "enum": ["fail", "reject"],
+          "default": "fail",
+          "description": "fail: the first unparseable row stops the run. reject: bad rows go to .portara/rejects/<runId>/<stream>.ndjson."
+        },
+        "maxRejects": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 100,
+          "description": "With onError: reject, the run fails once more rows than this are rejected."
+        },
+        "batchSize": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1000,
+          "description": "Rows per batch."
+        },
+        "retainRaw": {
+          "type": "boolean",
+          "default": true,
+          "description": "Keep the untyped source record in meta.raw."
+        },
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Folded in from the pipeline-root schema: block.",
+          "properties": {
+            "mode": {
+              "enum": ["infer", "declared"],
+              "default": "infer",
+              "description": "infer: discover() samples rows and reports inferred types. declared: only declared fields appear in the schema."
+            },
+            "sampleRows": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1000,
+              "description": "Rows sampled for inference."
+            },
+            "onConflict": {
+              "enum": ["widen", "exception", "fail"],
+              "description": "Honoured by the load engine (M5); ignored by the file engine."
+            }
+          }
+        },
+        "key": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Folded in from the pipeline-root key: block. Omit for a content hash.",
+          "properties": {
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "description": "Natural key columns, in order.",
+              "x-portara": {
+                "ask": "columns"
+              }
+            },
+            "strategy": {
+              "type": "string",
+              "description": "Only a profile that owns the strategy accepts one."
+            }
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "incremental": true,
+      "cursorKinds": ["file-watermark"],
+      "declaredSchema": true
+    },
+    "examples": [
+      {
+        "title": "Semicolon-delimited export in windows-1253 with a natural key",
+        "config": {
+          "path": "./exports/customers-*.csv",
+          "options": {
+            "encoding": "windows-1253",
+            "delimiter": ";"
+          },
+          "fields": {
+            "id": {
+              "type": "integer"
+            },
+            "balance": {
+              "type": "decimal",
+              "locale": "el"
+            },
+            "created": {
+              "type": "date",
+              "pattern": "dd/MM/yyyy"
+            }
+          },
+          "key": {
+            "fields": ["id"]
+          }
+        }
+      }
+    ],
+    "origin": "builtin"
+  },
+  {
+    "manifestVersion": 1,
+    "id": "xlsx",
+    "kind": "source",
+    "interface": "file",
+    "displayName": "Excel workbooks (.xlsx)",
+    "version": "0.0.0",
+    "description": "Reads one sheet of an .xlsx workbook with a header row and per-column types.",
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "required": ["path"],
+      "additionalProperties": false,
+      "$defs": {
+        "fieldMapExpression": {
+          "description": "A column name, or an object with exactly one operation. Inside an operation a bare string is always a column name.",
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value of this column. Text is trimmed; blank text is null."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["from"],
+              "description": "The value of a column, or of a nested field given as a list of names.",
+              "properties": {
+                "from": {
+                  "description": "A column name, or a list of names leading into a nested object.",
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  ]
+                },
+                "optional": {
+                  "type": "boolean",
+                  "description": "A column the file does not have gives null instead of rejecting the row."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["const"],
+              "description": "A fixed value.",
+              "properties": {
+                "const": {
+                  "description": "The value: text, a number or a boolean.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["negate"],
+              "description": "The value with its sign flipped; with `when`, only when the indicator says so.",
+              "properties": {
+                "negate": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "A number or a decimal."
+                },
+                "when": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "The indicator. Its value must be listed in `negative` or `positive`, or the row is rejected."
+                },
+                "negative": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "description": "An indicator value.",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "description": "Indicator values that flip the sign."
+                },
+                "positive": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "description": "An indicator value.",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "description": "Indicator values that keep the sign."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["concat"],
+              "description": "The values joined as text; nulls are skipped.",
+              "properties": {
+                "concat": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/fieldMapExpression"
+                  },
+                  "description": "The parts, in order."
+                },
+                "separator": {
+                  "type": "string",
+                  "description": "Text placed between the parts. Default none."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["lookup"],
+              "description": "The table value for the input. No match and no default rejects the row.",
+              "properties": {
+                "lookup": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "The value to translate."
+                },
+                "table": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "description": "The translated value.",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "description": "Input value → output value."
+                },
+                "default": {
+                  "description": "The result when the input is null or has no entry.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["capture"],
+              "description": "One group of a regular expression match; null when the text does not match.",
+              "properties": {
+                "capture": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "The text to match."
+                },
+                "pattern": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A JavaScript regular expression."
+                },
+                "group": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "The group to take. Default 1."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["first"],
+              "description": "The first value that is not null.",
+              "properties": {
+                "first": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/fieldMapExpression"
+                  },
+                  "description": "The candidates, in order."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            }
+          ]
+        }
+      },
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A file path or glob, relative to the working directory. Matches are read in name order."
+        },
+        "stream": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stream name. Default: the source id."
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "XLSX reading options.",
+          "properties": {
+            "sheet": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              ],
+              "default": 1,
+              "description": "Sheet name or 1-based index."
+            },
+            "maxSharedStringsBytes": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 67108864,
+              "description": "Fail closed when the shared-strings table exceeds this uncompressed size."
+            },
+            "headerRow": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 1,
+              "description": "1-based row of the column names; rows above it are ignored. 0 = no header, then `columns` is required."
+            },
+            "header": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["required"],
+              "description": "Locate the header by content instead of headerRow: the first row, within searchRows, that holds every required name. For a layout with a title block. Cannot be combined with a headerRow other than 1.",
+              "properties": {
+                "required": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1,
+                  "description": "Column names the header row must hold.",
+                  "x-portara": {
+                    "ask": "columns"
+                  }
+                },
+                "searchRows": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "default": 20,
+                  "description": "Rows searched from the top of the file."
+                }
+              }
+            },
+            "columns": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "description": "Column names when there is no header, or to override the header."
+            },
+            "nullTokens": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [""],
+              "description": "Cell values read as null. Default [\"\"]."
+            }
+          }
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["type"],
+            "description": "How one column is typed. Undeclared columns pass through unchanged.",
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "string",
+                    "description": "Keep the value as text."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "integer",
+                    "description": "A JSON number; values outside ±(2^53 − 1) fail."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "number",
+                    "description": "A floating-point JSON number. Never use for money."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "decimal",
+                    "description": "A decimal string with a \".\" separator, no grouping, no exponent."
+                  },
+                  "decimalSeparator": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1,
+                    "description": "Decimal separator in the text. Default \".\"."
+                  },
+                  "groupSeparator": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1,
+                    "description": "Thousands separator in the text. Default none."
+                  },
+                  "locale": {
+                    "enum": ["en", "de", "el", "fr"],
+                    "description": "Shorthand for both separators: en (. ,), de/el (, .), fr (, space)."
+                  },
+                  "scale": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12,
+                    "description": "Fixed number of decimals in the output. Required for a meaningful scale from XLSX numeric cells."
+                  },
+                  "impliedDecimals": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12,
+                    "description": "The text is digits only (optional leading sign) and its last n digits are decimals: 000000012345 with 2 is 123.45. Text with a separator fails."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "boolean",
+                    "description": "A JSON boolean."
+                  },
+                  "trueTokens": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Values read as true. Default true, yes, y, 1."
+                  },
+                  "falseTokens": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Values read as false. Default false, no, n, 0."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "date",
+                    "description": "A yyyy-MM-dd string."
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "description": "Tokens yyyy yy MM M MMM dd d. Default yyyy-MM-dd. XLSX date cells need no pattern."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "datetime",
+                    "description": "An ISO-8601 UTC string."
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "description": "Tokens yyyy yy MM M MMM dd d HH mm ss SSS. Default ISO-8601. XLSX date cells need no pattern."
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "description": "IANA zone applied when the text carries no offset. Default UTC."
+                  }
+                }
+              }
+            ]
+          },
+          "description": "Per-column types. Only declare the columns whose type matters."
+        },
+        "fieldMap": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/fieldMapExpression"
+          },
+          "description": "Output field → how to build it from the typed record. With a fieldMap the record holds only the mapped fields; a dot in a name builds a nested object. Runs before the key is computed, so key.fields name output fields."
+        },
+        "onError": {
+          "enum": ["fail", "reject"],
+          "default": "fail",
+          "description": "fail: the first unparseable row stops the run. reject: bad rows go to .portara/rejects/<runId>/<stream>.ndjson."
+        },
+        "maxRejects": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 100,
+          "description": "With onError: reject, the run fails once more rows than this are rejected."
+        },
+        "batchSize": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1000,
+          "description": "Rows per batch."
+        },
+        "retainRaw": {
+          "type": "boolean",
+          "default": true,
+          "description": "Keep the untyped source record in meta.raw."
+        },
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Folded in from the pipeline-root schema: block.",
+          "properties": {
+            "mode": {
+              "enum": ["infer", "declared"],
+              "default": "infer",
+              "description": "infer: discover() samples rows and reports inferred types. declared: only declared fields appear in the schema."
+            },
+            "sampleRows": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1000,
+              "description": "Rows sampled for inference."
+            },
+            "onConflict": {
+              "enum": ["widen", "exception", "fail"],
+              "description": "Honoured by the load engine (M5); ignored by the file engine."
+            }
+          }
+        },
+        "key": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Folded in from the pipeline-root key: block. Omit for a content hash.",
+          "properties": {
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "description": "Natural key columns, in order.",
+              "x-portara": {
+                "ask": "columns"
+              }
+            },
+            "strategy": {
+              "type": "string",
+              "description": "Only a profile that owns the strategy accepts one."
+            }
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "incremental": true,
+      "cursorKinds": ["file-watermark"],
+      "declaredSchema": true
+    },
+    "examples": [
+      {
+        "title": "A report sheet with a title block above the header",
+        "config": {
+          "path": "./reports/*.xlsx",
+          "options": {
+            "sheet": 1,
+            "headerRow": 7
+          },
+          "fields": {
+            "Amount": {
+              "type": "decimal",
+              "scale": 2
+            },
+            "Date": {
+              "type": "date",
+              "pattern": "dd/MM/yyyy"
+            }
+          }
+        }
+      }
+    ],
+    "origin": "builtin"
+  },
+  {
+    "manifestVersion": 1,
+    "id": "json",
+    "kind": "source",
+    "interface": "file",
+    "displayName": "JSON and NDJSON files",
+    "version": "0.0.0",
+    "description": "Reads a JSON array (optionally under a path) or newline-delimited JSON.",
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "required": ["path"],
+      "additionalProperties": false,
+      "$defs": {
+        "fieldMapExpression": {
+          "description": "A column name, or an object with exactly one operation. Inside an operation a bare string is always a column name.",
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value of this column. Text is trimmed; blank text is null."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["from"],
+              "description": "The value of a column, or of a nested field given as a list of names.",
+              "properties": {
+                "from": {
+                  "description": "A column name, or a list of names leading into a nested object.",
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  ]
+                },
+                "optional": {
+                  "type": "boolean",
+                  "description": "A column the file does not have gives null instead of rejecting the row."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["const"],
+              "description": "A fixed value.",
+              "properties": {
+                "const": {
+                  "description": "The value: text, a number or a boolean.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["negate"],
+              "description": "The value with its sign flipped; with `when`, only when the indicator says so.",
+              "properties": {
+                "negate": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "A number or a decimal."
+                },
+                "when": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "The indicator. Its value must be listed in `negative` or `positive`, or the row is rejected."
+                },
+                "negative": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "description": "An indicator value.",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "description": "Indicator values that flip the sign."
+                },
+                "positive": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "description": "An indicator value.",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "description": "Indicator values that keep the sign."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["concat"],
+              "description": "The values joined as text; nulls are skipped.",
+              "properties": {
+                "concat": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/fieldMapExpression"
+                  },
+                  "description": "The parts, in order."
+                },
+                "separator": {
+                  "type": "string",
+                  "description": "Text placed between the parts. Default none."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["lookup"],
+              "description": "The table value for the input. No match and no default rejects the row.",
+              "properties": {
+                "lookup": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "The value to translate."
+                },
+                "table": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "description": "The translated value.",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "description": "Input value → output value."
+                },
+                "default": {
+                  "description": "The result when the input is null or has no entry.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["capture"],
+              "description": "One group of a regular expression match; null when the text does not match.",
+              "properties": {
+                "capture": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "The text to match."
+                },
+                "pattern": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A JavaScript regular expression."
+                },
+                "group": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "The group to take. Default 1."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["first"],
+              "description": "The first value that is not null.",
+              "properties": {
+                "first": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/fieldMapExpression"
+                  },
+                  "description": "The candidates, in order."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            }
+          ]
+        }
+      },
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A file path or glob, relative to the working directory. Matches are read in name order."
+        },
+        "stream": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stream name. Default: the source id."
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "JSON reading options.",
+          "properties": {
+            "encoding": {
+              "type": "string",
+              "default": "utf-8",
+              "description": "WHATWG encoding label. Default utf-8."
+            },
+            "records": {
+              "type": "string",
+              "description": "Dotted path to the record array, e.g. data.items. Default: the document root."
+            },
+            "lines": {
+              "type": "boolean",
+              "default": false,
+              "description": "NDJSON: one JSON record per line."
+            }
+          }
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["type"],
+            "description": "How one column is typed. Undeclared columns pass through unchanged.",
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "string",
+                    "description": "Keep the value as text."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "integer",
+                    "description": "A JSON number; values outside ±(2^53 − 1) fail."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "number",
+                    "description": "A floating-point JSON number. Never use for money."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "decimal",
+                    "description": "A decimal string with a \".\" separator, no grouping, no exponent."
+                  },
+                  "decimalSeparator": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1,
+                    "description": "Decimal separator in the text. Default \".\"."
+                  },
+                  "groupSeparator": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1,
+                    "description": "Thousands separator in the text. Default none."
+                  },
+                  "locale": {
+                    "enum": ["en", "de", "el", "fr"],
+                    "description": "Shorthand for both separators: en (. ,), de/el (, .), fr (, space)."
+                  },
+                  "scale": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12,
+                    "description": "Fixed number of decimals in the output. Required for a meaningful scale from XLSX numeric cells."
+                  },
+                  "impliedDecimals": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12,
+                    "description": "The text is digits only (optional leading sign) and its last n digits are decimals: 000000012345 with 2 is 123.45. Text with a separator fails."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "boolean",
+                    "description": "A JSON boolean."
+                  },
+                  "trueTokens": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Values read as true. Default true, yes, y, 1."
+                  },
+                  "falseTokens": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Values read as false. Default false, no, n, 0."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "date",
+                    "description": "A yyyy-MM-dd string."
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "description": "Tokens yyyy yy MM M MMM dd d. Default yyyy-MM-dd. XLSX date cells need no pattern."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "datetime",
+                    "description": "An ISO-8601 UTC string."
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "description": "Tokens yyyy yy MM M MMM dd d HH mm ss SSS. Default ISO-8601. XLSX date cells need no pattern."
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "description": "IANA zone applied when the text carries no offset. Default UTC."
+                  }
+                }
+              }
+            ]
+          },
+          "description": "Per-column types. Only declare the columns whose type matters."
+        },
+        "fieldMap": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/fieldMapExpression"
+          },
+          "description": "Output field → how to build it from the typed record. With a fieldMap the record holds only the mapped fields; a dot in a name builds a nested object. Runs before the key is computed, so key.fields name output fields."
+        },
+        "onError": {
+          "enum": ["fail", "reject"],
+          "default": "fail",
+          "description": "fail: the first unparseable row stops the run. reject: bad rows go to .portara/rejects/<runId>/<stream>.ndjson."
+        },
+        "maxRejects": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 100,
+          "description": "With onError: reject, the run fails once more rows than this are rejected."
+        },
+        "batchSize": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1000,
+          "description": "Rows per batch."
+        },
+        "retainRaw": {
+          "type": "boolean",
+          "default": true,
+          "description": "Keep the untyped source record in meta.raw."
+        },
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Folded in from the pipeline-root schema: block.",
+          "properties": {
+            "mode": {
+              "enum": ["infer", "declared"],
+              "default": "infer",
+              "description": "infer: discover() samples rows and reports inferred types. declared: only declared fields appear in the schema."
+            },
+            "sampleRows": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1000,
+              "description": "Rows sampled for inference."
+            },
+            "onConflict": {
+              "enum": ["widen", "exception", "fail"],
+              "description": "Honoured by the load engine (M5); ignored by the file engine."
+            }
+          }
+        },
+        "key": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Folded in from the pipeline-root key: block. Omit for a content hash.",
+          "properties": {
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "description": "Natural key columns, in order.",
+              "x-portara": {
+                "ask": "columns"
+              }
+            },
+            "strategy": {
+              "type": "string",
+              "description": "Only a profile that owns the strategy accepts one."
+            }
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "incremental": true,
+      "cursorKinds": ["file-watermark"],
+      "declaredSchema": true
+    },
+    "examples": [
+      {
+        "title": "Records under data.items",
+        "config": {
+          "path": "./dump.json",
+          "options": {
+            "records": "data.items"
+          },
+          "key": {
+            "fields": ["id"]
+          }
+        }
+      },
+      {
+        "title": "NDJSON",
+        "config": {
+          "path": "./events-*.ndjson",
+          "options": {
+            "lines": true
+          }
+        }
+      }
+    ],
+    "origin": "builtin"
+  },
+  {
+    "manifestVersion": 1,
+    "id": "flr",
+    "kind": "source",
+    "interface": "file",
+    "displayName": "Fixed-length record files",
+    "version": "0.0.0",
+    "description": "Reads text files whose columns sit at fixed character positions, with lines to skip and a marker filter. Trailing signs and packed decimals are not supported.",
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "required": ["path", "options"],
+      "additionalProperties": false,
+      "$defs": {
+        "fieldMapExpression": {
+          "description": "A column name, or an object with exactly one operation. Inside an operation a bare string is always a column name.",
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value of this column. Text is trimmed; blank text is null."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["from"],
+              "description": "The value of a column, or of a nested field given as a list of names.",
+              "properties": {
+                "from": {
+                  "description": "A column name, or a list of names leading into a nested object.",
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  ]
+                },
+                "optional": {
+                  "type": "boolean",
+                  "description": "A column the file does not have gives null instead of rejecting the row."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["const"],
+              "description": "A fixed value.",
+              "properties": {
+                "const": {
+                  "description": "The value: text, a number or a boolean.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["negate"],
+              "description": "The value with its sign flipped; with `when`, only when the indicator says so.",
+              "properties": {
+                "negate": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "A number or a decimal."
+                },
+                "when": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "The indicator. Its value must be listed in `negative` or `positive`, or the row is rejected."
+                },
+                "negative": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "description": "An indicator value.",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "description": "Indicator values that flip the sign."
+                },
+                "positive": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "description": "An indicator value.",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "description": "Indicator values that keep the sign."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["concat"],
+              "description": "The values joined as text; nulls are skipped.",
+              "properties": {
+                "concat": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/fieldMapExpression"
+                  },
+                  "description": "The parts, in order."
+                },
+                "separator": {
+                  "type": "string",
+                  "description": "Text placed between the parts. Default none."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["lookup"],
+              "description": "The table value for the input. No match and no default rejects the row.",
+              "properties": {
+                "lookup": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "The value to translate."
+                },
+                "table": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "description": "The translated value.",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "description": "Input value → output value."
+                },
+                "default": {
+                  "description": "The result when the input is null or has no entry.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["capture"],
+              "description": "One group of a regular expression match; null when the text does not match.",
+              "properties": {
+                "capture": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "The text to match."
+                },
+                "pattern": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A JavaScript regular expression."
+                },
+                "group": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "The group to take. Default 1."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["first"],
+              "description": "The first value that is not null.",
+              "properties": {
+                "first": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/fieldMapExpression"
+                  },
+                  "description": "The candidates, in order."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            }
+          ]
+        }
+      },
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A file path or glob, relative to the working directory. Matches are read in name order."
+        },
+        "stream": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stream name. Default: the source id."
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["columns"],
+          "description": "Fixed-length record options.",
+          "properties": {
+            "encoding": {
+              "type": "string",
+              "default": "utf-8",
+              "description": "WHATWG encoding label: utf-8, windows-1253, latin1, …"
+            },
+            "recordSeparator": {
+              "enum": ["newline", "none"],
+              "default": "newline",
+              "description": "newline: one record per line (LF or CRLF). none: the file has no line breaks and is cut into blocks of recordLength."
+            },
+            "recordLength": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Characters per record. When set, a record of any other length is a parse error. Required with recordSeparator: none."
+            },
+            "skipLines": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "description": "Records skipped at the top of the file (a header line)."
+            },
+            "skipFooterLines": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "description": "Records skipped at the bottom of the file (a trailer line)."
+            },
+            "include": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["start", "length", "equals"],
+              "description": "Read only the records whose characters at start…start+length−1 equal `equals`; the others are skipped and counted.",
+              "properties": {
+                "start": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "1-based position of the marker."
+                },
+                "length": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Length of the marker."
+                },
+                "equals": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The marker of a data record."
+                }
+              }
+            },
+            "columns": {
+              "type": "array",
+              "minItems": 1,
+              "description": "The columns, by position. Positions count characters after decoding. Values are trimmed; a blank value is null.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "start", "length"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Column name."
+                  },
+                  "start": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "1-based position of the first character."
+                  },
+                  "length": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Number of characters."
+                  }
+                }
+              }
+            },
+            "relaxLineLength": {
+              "type": "boolean",
+              "default": false,
+              "description": "A record too short for a column gives null for it instead of failing."
+            },
+            "nullTokens": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [""],
+              "description": "Values read as null, besides a blank value. Default [\"\"]."
+            }
+          }
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["type"],
+            "description": "How one column is typed. Undeclared columns pass through unchanged.",
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "string",
+                    "description": "Keep the value as text."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "integer",
+                    "description": "A JSON number; values outside ±(2^53 − 1) fail."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "number",
+                    "description": "A floating-point JSON number. Never use for money."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "decimal",
+                    "description": "A decimal string with a \".\" separator, no grouping, no exponent."
+                  },
+                  "decimalSeparator": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1,
+                    "description": "Decimal separator in the text. Default \".\"."
+                  },
+                  "groupSeparator": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1,
+                    "description": "Thousands separator in the text. Default none."
+                  },
+                  "locale": {
+                    "enum": ["en", "de", "el", "fr"],
+                    "description": "Shorthand for both separators: en (. ,), de/el (, .), fr (, space)."
+                  },
+                  "scale": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12,
+                    "description": "Fixed number of decimals in the output. Required for a meaningful scale from XLSX numeric cells."
+                  },
+                  "impliedDecimals": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12,
+                    "description": "The text is digits only (optional leading sign) and its last n digits are decimals: 000000012345 with 2 is 123.45. Text with a separator fails."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "boolean",
+                    "description": "A JSON boolean."
+                  },
+                  "trueTokens": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Values read as true. Default true, yes, y, 1."
+                  },
+                  "falseTokens": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Values read as false. Default false, no, n, 0."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "date",
+                    "description": "A yyyy-MM-dd string."
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "description": "Tokens yyyy yy MM M MMM dd d. Default yyyy-MM-dd. XLSX date cells need no pattern."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "datetime",
+                    "description": "An ISO-8601 UTC string."
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "description": "Tokens yyyy yy MM M MMM dd d HH mm ss SSS. Default ISO-8601. XLSX date cells need no pattern."
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "description": "IANA zone applied when the text carries no offset. Default UTC."
+                  }
+                }
+              }
+            ]
+          },
+          "description": "Per-column types. Only declare the columns whose type matters."
+        },
+        "fieldMap": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/fieldMapExpression"
+          },
+          "description": "Output field → how to build it from the typed record. With a fieldMap the record holds only the mapped fields; a dot in a name builds a nested object. Runs before the key is computed, so key.fields name output fields."
+        },
+        "onError": {
+          "enum": ["fail", "reject"],
+          "default": "fail",
+          "description": "fail: the first unparseable row stops the run. reject: bad rows go to .portara/rejects/<runId>/<stream>.ndjson."
+        },
+        "maxRejects": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 100,
+          "description": "With onError: reject, the run fails once more rows than this are rejected."
+        },
+        "batchSize": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1000,
+          "description": "Rows per batch."
+        },
+        "retainRaw": {
+          "type": "boolean",
+          "default": true,
+          "description": "Keep the untyped source record in meta.raw."
+        },
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Folded in from the pipeline-root schema: block.",
+          "properties": {
+            "mode": {
+              "enum": ["infer", "declared"],
+              "default": "infer",
+              "description": "infer: discover() samples rows and reports inferred types. declared: only declared fields appear in the schema."
+            },
+            "sampleRows": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1000,
+              "description": "Rows sampled for inference."
+            },
+            "onConflict": {
+              "enum": ["widen", "exception", "fail"],
+              "description": "Honoured by the load engine (M5); ignored by the file engine."
+            }
+          }
+        },
+        "key": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Folded in from the pipeline-root key: block. Omit for a content hash.",
+          "properties": {
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "description": "Natural key columns, in order.",
+              "x-portara": {
+                "ask": "columns"
+              }
+            },
+            "strategy": {
+              "type": "string",
+              "description": "Only a profile that owns the strategy accepts one."
+            }
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "incremental": true,
+      "cursorKinds": ["file-watermark"],
+      "declaredSchema": true
+    },
+    "examples": [
+      {
+        "title": "A windows-1253 file with a header line, a trailer line and amounts with two implied decimals",
+        "config": {
+          "path": "./in/payments-*.txt",
+          "options": {
+            "encoding": "windows-1253",
+            "recordLength": 53,
+            "skipLines": 1,
+            "skipFooterLines": 1,
+            "include": {
+              "start": 1,
+              "length": 1,
+              "equals": "D"
+            },
+            "columns": [
+              {
+                "name": "id",
+                "start": 2,
+                "length": 10
+              },
+              {
+                "name": "name",
+                "start": 12,
+                "length": 30
+              },
+              {
+                "name": "amount",
+                "start": 42,
+                "length": 12
+              }
+            ]
+          },
+          "fields": {
+            "amount": {
+              "type": "decimal",
+              "impliedDecimals": 2
+            }
+          },
+          "key": {
+            "fields": ["id"]
+          }
+        }
+      }
+    ],
+    "origin": "builtin"
+  },
+  {
+    "manifestVersion": 1,
+    "id": "xml",
+    "kind": "source",
+    "interface": "file",
+    "displayName": "XML files",
+    "version": "0.0.0",
+    "description": "Reads one record per repeated element, flattened to dotted field names (Customer.City, Total.@Ccy), as a stream. Parent values are not inherited.",
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "required": ["path", "options"],
+      "additionalProperties": false,
+      "$defs": {
+        "fieldMapExpression": {
+          "description": "A column name, or an object with exactly one operation. Inside an operation a bare string is always a column name.",
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value of this column. Text is trimmed; blank text is null."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["from"],
+              "description": "The value of a column, or of a nested field given as a list of names.",
+              "properties": {
+                "from": {
+                  "description": "A column name, or a list of names leading into a nested object.",
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  ]
+                },
+                "optional": {
+                  "type": "boolean",
+                  "description": "A column the file does not have gives null instead of rejecting the row."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["const"],
+              "description": "A fixed value.",
+              "properties": {
+                "const": {
+                  "description": "The value: text, a number or a boolean.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["negate"],
+              "description": "The value with its sign flipped; with `when`, only when the indicator says so.",
+              "properties": {
+                "negate": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "A number or a decimal."
+                },
+                "when": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "The indicator. Its value must be listed in `negative` or `positive`, or the row is rejected."
+                },
+                "negative": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "description": "An indicator value.",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "description": "Indicator values that flip the sign."
+                },
+                "positive": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "description": "An indicator value.",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "description": "Indicator values that keep the sign."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["concat"],
+              "description": "The values joined as text; nulls are skipped.",
+              "properties": {
+                "concat": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/fieldMapExpression"
+                  },
+                  "description": "The parts, in order."
+                },
+                "separator": {
+                  "type": "string",
+                  "description": "Text placed between the parts. Default none."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["lookup"],
+              "description": "The table value for the input. No match and no default rejects the row.",
+              "properties": {
+                "lookup": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "The value to translate."
+                },
+                "table": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "description": "The translated value.",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "description": "Input value → output value."
+                },
+                "default": {
+                  "description": "The result when the input is null or has no entry.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["capture"],
+              "description": "One group of a regular expression match; null when the text does not match.",
+              "properties": {
+                "capture": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "The text to match."
+                },
+                "pattern": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A JavaScript regular expression."
+                },
+                "group": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "The group to take. Default 1."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["first"],
+              "description": "The first value that is not null.",
+              "properties": {
+                "first": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/fieldMapExpression"
+                  },
+                  "description": "The candidates, in order."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            }
+          ]
+        }
+      },
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A file path or glob, relative to the working directory. Matches are read in name order."
+        },
+        "stream": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stream name. Default: the source id."
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["records"],
+          "description": "XML reading options.",
+          "properties": {
+            "encoding": {
+              "type": "string",
+              "description": "WHATWG encoding label. When omitted, the encoding named in the file’s XML declaration or its BOM is used, else utf-8."
+            },
+            "records": {
+              "type": "string",
+              "pattern": "^[^/:\\s]+(/[^/:\\s]+)*$",
+              "description": "Element path from the root, root included, e.g. Orders/Order. Every match is one record. Names are matched without a namespace prefix: write it without prefixes."
+            },
+            "arrays": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[^/:\\s]+(/[^/:\\s]+)*$"
+              },
+              "description": "Paths, relative to the record, of elements that may repeat, e.g. Lines/Line. They become lists. An element that repeats without being listed is a parse error."
+            },
+            "nullTokens": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [""],
+              "description": "Values read as null, besides a blank value. Default [\"\"]."
+            },
+            "maxRecordBytes": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 16777216,
+              "description": "Fail closed when one record exceeds this many characters; catches a records path that matches the whole document."
+            }
+          }
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["type"],
+            "description": "How one column is typed. Undeclared columns pass through unchanged.",
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "string",
+                    "description": "Keep the value as text."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "integer",
+                    "description": "A JSON number; values outside ±(2^53 − 1) fail."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "number",
+                    "description": "A floating-point JSON number. Never use for money."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "decimal",
+                    "description": "A decimal string with a \".\" separator, no grouping, no exponent."
+                  },
+                  "decimalSeparator": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1,
+                    "description": "Decimal separator in the text. Default \".\"."
+                  },
+                  "groupSeparator": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1,
+                    "description": "Thousands separator in the text. Default none."
+                  },
+                  "locale": {
+                    "enum": ["en", "de", "el", "fr"],
+                    "description": "Shorthand for both separators: en (. ,), de/el (, .), fr (, space)."
+                  },
+                  "scale": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12,
+                    "description": "Fixed number of decimals in the output. Required for a meaningful scale from XLSX numeric cells."
+                  },
+                  "impliedDecimals": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12,
+                    "description": "The text is digits only (optional leading sign) and its last n digits are decimals: 000000012345 with 2 is 123.45. Text with a separator fails."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "boolean",
+                    "description": "A JSON boolean."
+                  },
+                  "trueTokens": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Values read as true. Default true, yes, y, 1."
+                  },
+                  "falseTokens": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Values read as false. Default false, no, n, 0."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "date",
+                    "description": "A yyyy-MM-dd string."
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "description": "Tokens yyyy yy MM M MMM dd d. Default yyyy-MM-dd. XLSX date cells need no pattern."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "datetime",
+                    "description": "An ISO-8601 UTC string."
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "description": "Tokens yyyy yy MM M MMM dd d HH mm ss SSS. Default ISO-8601. XLSX date cells need no pattern."
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "description": "IANA zone applied when the text carries no offset. Default UTC."
+                  }
+                }
+              }
+            ]
+          },
+          "description": "Per-column types. Only declare the columns whose type matters."
+        },
+        "fieldMap": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/fieldMapExpression"
+          },
+          "description": "Output field → how to build it from the typed record. With a fieldMap the record holds only the mapped fields; a dot in a name builds a nested object. Runs before the key is computed, so key.fields name output fields."
+        },
+        "onError": {
+          "enum": ["fail", "reject"],
+          "default": "fail",
+          "description": "fail: the first unparseable row stops the run. reject: bad rows go to .portara/rejects/<runId>/<stream>.ndjson."
+        },
+        "maxRejects": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 100,
+          "description": "With onError: reject, the run fails once more rows than this are rejected."
+        },
+        "batchSize": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1000,
+          "description": "Rows per batch."
+        },
+        "retainRaw": {
+          "type": "boolean",
+          "default": true,
+          "description": "Keep the untyped source record in meta.raw."
+        },
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Folded in from the pipeline-root schema: block.",
+          "properties": {
+            "mode": {
+              "enum": ["infer", "declared"],
+              "default": "infer",
+              "description": "infer: discover() samples rows and reports inferred types. declared: only declared fields appear in the schema."
+            },
+            "sampleRows": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1000,
+              "description": "Rows sampled for inference."
+            },
+            "onConflict": {
+              "enum": ["widen", "exception", "fail"],
+              "description": "Honoured by the load engine (M5); ignored by the file engine."
+            }
+          }
+        },
+        "key": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Folded in from the pipeline-root key: block. Omit for a content hash.",
+          "properties": {
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "description": "Natural key columns, in order.",
+              "x-portara": {
+                "ask": "columns"
+              }
+            },
+            "strategy": {
+              "type": "string",
+              "description": "Only a profile that owns the strategy accepts one."
+            }
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "incremental": true,
+      "cursorKinds": ["file-watermark"],
+      "declaredSchema": true
+    },
+    "examples": [
+      {
+        "title": "Orders with a currency attribute and repeated lines",
+        "config": {
+          "path": "./in/orders-*.xml",
+          "options": {
+            "records": "Orders/Order",
+            "arrays": ["Lines/Line"]
+          },
+          "fields": {
+            "Total": {
+              "type": "decimal"
+            },
+            "Date": {
+              "type": "date"
+            }
+          },
+          "key": {
+            "fields": ["@id"]
+          }
+        }
+      }
+    ],
+    "origin": "builtin"
+  },
+  {
+    "manifestVersion": 1,
+    "id": "pdf",
+    "kind": "source",
+    "interface": "file",
+    "displayName": "PDF tables (text PDFs)",
+    "version": "0.0.0",
+    "description": "Reads one record per table row of a PDF that has a text layer. Column edges, the row anchor and the lines to ignore come from the YAML; scans, forms, rotated pages and encrypted files fail.",
+    "configSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "required": ["path", "options"],
+      "additionalProperties": false,
+      "$defs": {
+        "fieldMapExpression": {
+          "description": "A column name, or an object with exactly one operation. Inside an operation a bare string is always a column name.",
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "description": "The value of this column. Text is trimmed; blank text is null."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["from"],
+              "description": "The value of a column, or of a nested field given as a list of names.",
+              "properties": {
+                "from": {
+                  "description": "A column name, or a list of names leading into a nested object.",
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  ]
+                },
+                "optional": {
+                  "type": "boolean",
+                  "description": "A column the file does not have gives null instead of rejecting the row."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["const"],
+              "description": "A fixed value.",
+              "properties": {
+                "const": {
+                  "description": "The value: text, a number or a boolean.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["negate"],
+              "description": "The value with its sign flipped; with `when`, only when the indicator says so.",
+              "properties": {
+                "negate": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "A number or a decimal."
+                },
+                "when": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "The indicator. Its value must be listed in `negative` or `positive`, or the row is rejected."
+                },
+                "negative": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "description": "An indicator value.",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "description": "Indicator values that flip the sign."
+                },
+                "positive": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "description": "An indicator value.",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "description": "Indicator values that keep the sign."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["concat"],
+              "description": "The values joined as text; nulls are skipped.",
+              "properties": {
+                "concat": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/fieldMapExpression"
+                  },
+                  "description": "The parts, in order."
+                },
+                "separator": {
+                  "type": "string",
+                  "description": "Text placed between the parts. Default none."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["lookup"],
+              "description": "The table value for the input. No match and no default rejects the row.",
+              "properties": {
+                "lookup": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "The value to translate."
+                },
+                "table": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "description": "The translated value.",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  "description": "Input value → output value."
+                },
+                "default": {
+                  "description": "The result when the input is null or has no entry.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["capture"],
+              "description": "One group of a regular expression match; null when the text does not match.",
+              "properties": {
+                "capture": {
+                  "$ref": "#/$defs/fieldMapExpression",
+                  "description": "The text to match."
+                },
+                "pattern": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A JavaScript regular expression."
+                },
+                "group": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "The group to take. Default 1."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["first"],
+              "description": "The first value that is not null.",
+              "properties": {
+                "first": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/fieldMapExpression"
+                  },
+                  "description": "The candidates, in order."
+                },
+                "required": {
+                  "type": "boolean",
+                  "description": "A null result rejects the row."
+                }
+              }
+            }
+          ]
+        }
+      },
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A file path or glob, relative to the working directory. Matches are read in name order."
+        },
+        "stream": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stream name. Default: the source id."
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["columns"],
+          "description": "Options for a PDF with a text layer that holds a table. Run `portara detect <file>` for the column edges.",
+          "properties": {
+            "pages": {
+              "description": "Pages to read: all (the default), one page number, or a list such as 1,3-5.",
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "string",
+                  "pattern": "^(all|\\s*\\d+(-\\d+)?\\s*(,\\s*\\d+(-\\d+)?\\s*)*)$"
+                }
+              ]
+            },
+            "header": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["required"],
+              "description": "The line that starts the table: the first line whose text contains every required name. Without it, rows start at the top of the area on every page.",
+              "properties": {
+                "required": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1,
+                  "description": "Texts the header line must contain, as printed in the PDF."
+                },
+                "repeats": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "true: rows are read only on pages that have the header line. false: the header is on the first table page only and later pages are read from the top of the area."
+                }
+              }
+            },
+            "columns": {
+              "type": "array",
+              "minItems": 1,
+              "description": "The columns, by horizontal range in points from the left edge of the page. A piece of text belongs to the column that contains its middle point. Ranges must not overlap.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "from", "to"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Column name in the record; need not equal the header text."
+                  },
+                  "from": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Left edge."
+                  },
+                  "to": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Right edge."
+                  }
+                }
+              }
+            },
+            "rowAnchor": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A column every row has a value in. A line with a value there starts a new record; any other line continues the record above (a wrapped description). Without it every line is a record.",
+              "x-portara": {
+                "ask": "column"
+              }
+            },
+            "ignoreLines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Regular expressions; a line whose text matches one is dropped (page numbers, carried-forward balances)."
+            },
+            "endBefore": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Regular expression; the table on a page ends before the first matching line."
+            },
+            "area": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["top", "bottom"],
+              "description": "Read only the lines between two distances from the top of the page.",
+              "properties": {
+                "top": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Points from the top of the page."
+                },
+                "bottom": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Points from the top of the page; greater than top."
+                }
+              }
+            },
+            "lineTolerance": {
+              "type": "number",
+              "minimum": 0,
+              "default": 2,
+              "description": "Pieces of text whose baselines differ by at most this many points are one line."
+            },
+            "nullTokens": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [""],
+              "description": "Values read as null, besides a blank value. Default [\"\"]."
+            },
+            "maxBytes": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 67108864,
+              "description": "Fail closed above this file size: a PDF is held in memory whole."
+            }
+          }
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["type"],
+            "description": "How one column is typed. Undeclared columns pass through unchanged.",
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "string",
+                    "description": "Keep the value as text."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "integer",
+                    "description": "A JSON number; values outside ±(2^53 − 1) fail."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "number",
+                    "description": "A floating-point JSON number. Never use for money."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "decimal",
+                    "description": "A decimal string with a \".\" separator, no grouping, no exponent."
+                  },
+                  "decimalSeparator": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1,
+                    "description": "Decimal separator in the text. Default \".\"."
+                  },
+                  "groupSeparator": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1,
+                    "description": "Thousands separator in the text. Default none."
+                  },
+                  "locale": {
+                    "enum": ["en", "de", "el", "fr"],
+                    "description": "Shorthand for both separators: en (. ,), de/el (, .), fr (, space)."
+                  },
+                  "scale": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12,
+                    "description": "Fixed number of decimals in the output. Required for a meaningful scale from XLSX numeric cells."
+                  },
+                  "impliedDecimals": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12,
+                    "description": "The text is digits only (optional leading sign) and its last n digits are decimals: 000000012345 with 2 is 123.45. Text with a separator fails."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "boolean",
+                    "description": "A JSON boolean."
+                  },
+                  "trueTokens": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Values read as true. Default true, yes, y, 1."
+                  },
+                  "falseTokens": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Values read as false. Default false, no, n, 0."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "date",
+                    "description": "A yyyy-MM-dd string."
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "description": "Tokens yyyy yy MM M MMM dd d. Default yyyy-MM-dd. XLSX date cells need no pattern."
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "const": "datetime",
+                    "description": "An ISO-8601 UTC string."
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "description": "Tokens yyyy yy MM M MMM dd d HH mm ss SSS. Default ISO-8601. XLSX date cells need no pattern."
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "description": "IANA zone applied when the text carries no offset. Default UTC."
+                  }
+                }
+              }
+            ]
+          },
+          "description": "Per-column types. Only declare the columns whose type matters."
+        },
+        "fieldMap": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/fieldMapExpression"
+          },
+          "description": "Output field → how to build it from the typed record. With a fieldMap the record holds only the mapped fields; a dot in a name builds a nested object. Runs before the key is computed, so key.fields name output fields."
+        },
+        "onError": {
+          "enum": ["fail", "reject"],
+          "default": "fail",
+          "description": "fail: the first unparseable row stops the run. reject: bad rows go to .portara/rejects/<runId>/<stream>.ndjson."
+        },
+        "maxRejects": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 100,
+          "description": "With onError: reject, the run fails once more rows than this are rejected."
+        },
+        "batchSize": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1000,
+          "description": "Rows per batch."
+        },
+        "retainRaw": {
+          "type": "boolean",
+          "default": true,
+          "description": "Keep the untyped source record in meta.raw."
+        },
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Folded in from the pipeline-root schema: block.",
+          "properties": {
+            "mode": {
+              "enum": ["infer", "declared"],
+              "default": "infer",
+              "description": "infer: discover() samples rows and reports inferred types. declared: only declared fields appear in the schema."
+            },
+            "sampleRows": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1000,
+              "description": "Rows sampled for inference."
+            },
+            "onConflict": {
+              "enum": ["widen", "exception", "fail"],
+              "description": "Honoured by the load engine (M5); ignored by the file engine."
+            }
+          }
+        },
+        "key": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Folded in from the pipeline-root key: block. Omit for a content hash.",
+          "properties": {
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "description": "Natural key columns, in order.",
+              "x-portara": {
+                "ask": "columns"
+              }
+            },
+            "strategy": {
+              "type": "string",
+              "description": "Only a profile that owns the strategy accepts one."
+            }
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "incremental": true,
+      "cursorKinds": ["file-watermark"],
+      "declaredSchema": true
+    },
+    "examples": [
+      {
+        "title": "A statement with a repeated header, wrapped descriptions and a page footer",
+        "config": {
+          "path": "./in/statement-*.pdf",
+          "options": {
+            "header": {
+              "required": ["Date", "Description", "Amount"]
+            },
+            "columns": [
+              {
+                "name": "Date",
+                "from": 40,
+                "to": 95
+              },
+              {
+                "name": "Description",
+                "from": 95,
+                "to": 380
+              },
+              {
+                "name": "Amount",
+                "from": 380,
+                "to": 470
+              }
+            ],
+            "rowAnchor": "Date",
+            "ignoreLines": ["^Page \\d+ of \\d+$"],
+            "endBefore": "^Closing balance"
+          },
+          "fields": {
+            "Date": {
+              "type": "date",
+              "pattern": "dd/MM/yyyy"
+            },
+            "Amount": {
+              "type": "decimal",
+              "locale": "en"
+            }
+          }
+        }
+      }
+    ],
+    "origin": "builtin"
+  },
+  {
+    "manifestVersion": 1,
+    "id": "postgres",
+    "kind": "source",
+    "displayName": "PostgreSQL",
+    "version": "0.0.0",
+    "description": "Extracts rows from a PostgreSQL table or query, resuming from a keyset cursor on a sortable column.",
+    "interface": "database",
+    "configSchema": {
+      "type": "object",
+      "required": ["connection"],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": ["table"],
+          "not": {
+            "anyOf": [
+              {
+                "required": ["query"]
+              },
+              {
+                "required": ["orderBy"]
+              }
+            ]
+          }
+        },
+        {
+          "required": ["query", "stream"],
+          "not": {
+            "required": ["table"]
+          }
+        }
+      ],
+      "properties": {
+        "connection": {
+          "type": "string",
+          "description": "DSN, e.g. postgres://user:pass@host:5432/db.",
+          "x-portara": {
+            "ask": "secret"
+          }
+        },
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Schema (postgres) or database (mysql) holding `table`, when not in the DSN default."
+        },
+        "table": {
+          "type": "string",
+          "description": "Table to read, optionally schema-qualified: public.customers. Exclusive with `query`. The stream is named after the table unless `stream` is given."
+        },
+        "query": {
+          "type": "string",
+          "description": "A SELECT to read instead of a table, wrapped as a subquery for keyset paging. Exclusive with `table`; requires `stream`, and `cursorField` or `orderBy` for a stable order. A query is not introspected, so its cursor and order columns must be exact-typed and non-binary (integer within 2^53, text, date, timestamp): binary and approximate-float (float/double/real) order columns are unsupported, and on mysql so are integers above 2^53 and wide decimals. A read whose paging stops advancing fails rather than looping."
+        },
+        "stream": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stream name, used as the NDJSON streamId. Required with `query`; defaults to the table name."
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Columns to select. Default: every column of the table or query.",
+          "x-portara": {
+            "ask": "columns"
+          }
+        },
+        "cursorField": {
+          "type": "string",
+          "description": "Column to resume from (keyset cursor). Must be sortable and never NULL: a monotonic id, a time-ordered id or a maintained updated_at; never an approximate float (float/double/real), which is refused. Overrides `incremental.cursorField`.",
+          "x-portara": {
+            "ask": "column"
+          }
+        },
+        "orderBy": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Query sources only: columns that make the read order total and deterministic, appended after `cursorField` as tie-breakers (or the whole order when there is no cursorField). A table is ordered by its cursor column and primary key."
+        },
+        "batchSize": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1000,
+          "description": "Rows per batch."
+        },
+        "statementTimeoutMs": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 300000,
+          "description": "Per-statement timeout in milliseconds."
+        },
+        "onError": {
+          "enum": ["fail", "reject"],
+          "default": "fail",
+          "description": "Rows NULL in the cursor column (no keyset position) are probed on every read and written to .portara/rejects/<runId>/<stream>.ndjson. fail: the read then stops, and the rejects file holds at most maxRejects+1 rows (the probe is LIMIT-bounded). reject: it warns and reads on without them."
+        },
+        "maxRejects": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 100,
+          "description": "More rejected rows than this fail the read, even with onError: reject. Under onError: fail the rejects file holds at most maxRejects+1 rows (the probe is LIMIT-bounded)."
+        },
+        "incremental": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Folded in from the pipeline incremental: block.",
+          "properties": {
+            "cursorField": {
+              "type": "string",
+              "description": "Column to read the cursor value from; `cursorField` at the source level wins.",
+              "x-portara": {
+                "ask": "column"
+              }
+            },
+            "overlap": {
+              "type": "string",
+              "pattern": "^[0-9]+(ms|s|m|h|d)$",
+              "description": "How far before the last cursor a resume re-reads, e.g. 1h, for a timestamp cursor whose rows can commit out of order. The key absorbs the re-read duplicates."
+            },
+            "overlapDays": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Whole days to re-read before the last cursor, as an alternative to `overlap`."
+            },
+            "start": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Lower bound of the cursor when there is no cursor yet, or for every read when `portara extract --since` is given: an ISO date or date-time."
+            }
+          }
+        },
+        "key": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Folded in from the pipeline key: block.",
+          "properties": {
+            "strategy": {
+              "enum": ["natural", "content-hash"],
+              "description": "natural: key on `fields` (default: the primary key). content-hash: sha256 of the row."
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "description": "Natural key column names, used instead of the primary key."
+            }
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "incremental": true,
+      "cursorKinds": ["keyset", "none"],
+      "declaredSchema": false
+    },
+    "examples": [
+      {
+        "title": "Nightly sync of a table on an updated_at cursor",
+        "config": {
+          "connection": "${env.CRM_URL}",
+          "table": "customers",
+          "incremental": {
+            "cursorField": "updated_at",
+            "overlap": "1h"
+          },
+          "batchSize": 1000
+        }
+      }
+    ],
+    "origin": "builtin"
+  },
+  {
+    "manifestVersion": 1,
+    "id": "mysql",
+    "kind": "source",
+    "displayName": "MySQL",
+    "version": "0.0.0",
+    "description": "Extracts rows from a MySQL table or query, resuming from a keyset cursor on a sortable column.",
+    "interface": "database",
+    "configSchema": {
+      "type": "object",
+      "required": ["connection"],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": ["table"],
+          "not": {
+            "anyOf": [
+              {
+                "required": ["query"]
+              },
+              {
+                "required": ["orderBy"]
+              }
+            ]
+          }
+        },
+        {
+          "required": ["query", "stream"],
+          "not": {
+            "required": ["table"]
+          }
+        }
+      ],
+      "properties": {
+        "connection": {
+          "type": "string",
+          "description": "DSN, e.g. mysql://user:pass@host:3306/db. Query parameters are rejected (not mapped to the driver).",
+          "x-portara": {
+            "ask": "secret"
+          }
+        },
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Schema (postgres) or database (mysql) holding `table`, when not in the DSN default."
+        },
+        "table": {
+          "type": "string",
+          "description": "Table to read, optionally schema-qualified: public.customers. Exclusive with `query`. The stream is named after the table unless `stream` is given."
+        },
+        "query": {
+          "type": "string",
+          "description": "A SELECT to read instead of a table, wrapped as a subquery for keyset paging. Exclusive with `table`; requires `stream`, and `cursorField` or `orderBy` for a stable order. A query is not introspected, so its cursor and order columns must be exact-typed and non-binary (integer within 2^53, text, date, timestamp): binary and approximate-float (float/double/real) order columns are unsupported, and on mysql so are integers above 2^53 and wide decimals. A read whose paging stops advancing fails rather than looping."
+        },
+        "stream": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stream name, used as the NDJSON streamId. Required with `query`; defaults to the table name."
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Columns to select. Default: every column of the table or query.",
+          "x-portara": {
+            "ask": "columns"
+          }
+        },
+        "cursorField": {
+          "type": "string",
+          "description": "Column to resume from (keyset cursor). Must be sortable and never NULL: a monotonic id, a time-ordered id or a maintained updated_at; never an approximate float (float/double/real), which is refused. Overrides `incremental.cursorField`.",
+          "x-portara": {
+            "ask": "column"
+          }
+        },
+        "orderBy": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Query sources only: columns that make the read order total and deterministic, appended after `cursorField` as tie-breakers (or the whole order when there is no cursorField). A table is ordered by its cursor column and primary key."
+        },
+        "batchSize": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1000,
+          "description": "Rows per batch."
+        },
+        "statementTimeoutMs": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 300000,
+          "description": "Per-statement timeout in milliseconds."
+        },
+        "onError": {
+          "enum": ["fail", "reject"],
+          "default": "fail",
+          "description": "Rows NULL in the cursor column (no keyset position) are probed on every read and written to .portara/rejects/<runId>/<stream>.ndjson. fail: the read then stops, and the rejects file holds at most maxRejects+1 rows (the probe is LIMIT-bounded). reject: it warns and reads on without them."
+        },
+        "maxRejects": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 100,
+          "description": "More rejected rows than this fail the read, even with onError: reject. Under onError: fail the rejects file holds at most maxRejects+1 rows (the probe is LIMIT-bounded)."
+        },
+        "incremental": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Folded in from the pipeline incremental: block.",
+          "properties": {
+            "cursorField": {
+              "type": "string",
+              "description": "Column to read the cursor value from; `cursorField` at the source level wins.",
+              "x-portara": {
+                "ask": "column"
+              }
+            },
+            "overlap": {
+              "type": "string",
+              "pattern": "^[0-9]+(ms|s|m|h|d)$",
+              "description": "How far before the last cursor a resume re-reads, e.g. 1h, for a timestamp cursor whose rows can commit out of order. The key absorbs the re-read duplicates."
+            },
+            "overlapDays": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Whole days to re-read before the last cursor, as an alternative to `overlap`."
+            },
+            "start": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Lower bound of the cursor when there is no cursor yet, or for every read when `portara extract --since` is given: an ISO date or date-time."
+            }
+          }
+        },
+        "key": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Folded in from the pipeline key: block.",
+          "properties": {
+            "strategy": {
+              "enum": ["natural", "content-hash"],
+              "description": "natural: key on `fields` (default: the primary key). content-hash: sha256 of the row."
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "description": "Natural key column names, used instead of the primary key."
+            }
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "incremental": true,
+      "cursorKinds": ["keyset", "none"],
+      "declaredSchema": false
+    },
+    "examples": [
+      {
+        "title": "Nightly sync of a table on an updated_at cursor",
+        "config": {
+          "connection": "${env.CRM_URL}",
+          "table": "customers",
+          "incremental": {
+            "cursorField": "updated_at",
+            "overlap": "1h"
+          },
+          "batchSize": 1000
+        }
+      }
+    ],
+    "origin": "builtin"
+  },
+  {
+    "manifestVersion": 1,
+    "id": "postgres",
+    "kind": "destination",
+    "displayName": "PostgreSQL",
+    "version": "0.0.0",
+    "description": "Loads clean rows into a PostgreSQL table, creating and widening columns as needed.",
+    "interface": "database",
+    "configSchema": {
+      "type": "object",
+      "required": ["connection", "table"],
+      "additionalProperties": false,
+      "properties": {
+        "connection": {
+          "type": "string",
+          "description": "DSN, e.g. postgres://user:pass@host:5432/db.",
+          "x-portara": {
+            "ask": "secret"
+          }
+        },
+        "table": {
+          "type": "string",
+          "description": "Target table, optionally schema-qualified: public.transactions"
+        }
+      }
+    },
+    "capabilities": {
+      "incremental": false,
+      "cursorKinds": [],
+      "declaredSchema": false,
+      "merge": true,
+      "managedDdl": true,
+      "writeModes": ["append", "merge", "replace"]
+    },
+    "examples": [
+      {
+        "title": "Merge into a schema-qualified table",
+        "config": {
+          "connection": "${env.PG_URL}",
+          "table": "public.transactions"
+        }
+      }
+    ],
+    "origin": "builtin"
+  },
+  {
+    "manifestVersion": 1,
+    "id": "mysql",
+    "kind": "destination",
+    "displayName": "MySQL",
+    "version": "0.0.0",
+    "description": "Loads clean rows into a MySQL table, creating and widening columns as needed.",
+    "interface": "database",
+    "configSchema": {
+      "type": "object",
+      "required": ["connection", "table"],
+      "additionalProperties": false,
+      "properties": {
+        "connection": {
+          "type": "string",
+          "description": "DSN, e.g. mysql://user:pass@host:3306/db. Query parameters are rejected (not mapped to the driver).",
+          "x-portara": {
+            "ask": "secret"
+          }
+        },
+        "table": {
+          "type": "string",
+          "description": "Target table, optionally schema-qualified: public.transactions"
+        }
+      }
+    },
+    "capabilities": {
+      "incremental": false,
+      "cursorKinds": [],
+      "declaredSchema": false,
+      "merge": true,
+      "managedDdl": true,
+      "writeModes": ["append", "merge", "replace"]
+    },
+    "examples": [
+      {
+        "title": "Load into a table",
+        "config": {
+          "connection": "${env.MYSQL_URL}",
+          "table": "transactions"
+        }
+      }
+    ],
+    "origin": "builtin"
+  },
+  {
+    "manifestVersion": 1,
+    "id": "ndjson",
+    "kind": "destination",
+    "displayName": "NDJSON file",
+    "version": "0.0.0",
+    "description": "One canonical JSON object per line: _portara_key first in the row, then the payload. merge upserts by _portara_key and replace swaps the file in atomically on commit; append does not detect duplicate keys, use merge.",
+    "interface": "file",
+    "configSchema": {
+      "type": "object",
+      "required": ["path"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Output file; parent directories are created."
+        }
+      }
+    },
+    "capabilities": {
+      "incremental": false,
+      "cursorKinds": [],
+      "declaredSchema": false,
+      "merge": true,
+      "managedDdl": false,
+      "writeModes": ["append", "merge", "replace"]
+    },
+    "examples": [
+      {
+        "title": "Write the stream to ./out/customers.ndjson",
+        "config": {
+          "path": "./out/customers.ndjson"
+        }
+      }
+    ],
+    "origin": "builtin"
+  },
+  {
+    "manifestVersion": 1,
+    "id": "csv",
+    "kind": "destination",
+    "displayName": "CSV file",
+    "version": "0.0.0",
+    "description": "A header line (_portara_key, then the schema columns) and one line per row; nested values are JSON text. merge upserts by _portara_key and replace swaps the file in atomically on commit; append does not detect duplicate keys, use merge.",
+    "interface": "file",
+    "configSchema": {
+      "type": "object",
+      "required": ["path"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Output file; parent directories are created."
+        }
+      }
+    },
+    "capabilities": {
+      "incremental": false,
+      "cursorKinds": [],
+      "declaredSchema": false,
+      "merge": true,
+      "managedDdl": false,
+      "writeModes": ["append", "merge", "replace"]
+    },
+    "examples": [
+      {
+        "title": "Write the stream to ./out/customers.csv",
+        "config": {
+          "path": "./out/customers.csv"
+        }
+      }
+    ],
+    "origin": "builtin"
+  },
+  {
+    "manifestVersion": 1,
+    "id": "json",
+    "kind": "destination",
+    "displayName": "JSON file",
+    "version": "0.0.0",
+    "description": "One pretty-printed JSON array of rows. No append: the array is rewritten whole. merge upserts by _portara_key and replace swaps the file in atomically on commit; append does not detect duplicate keys, use merge.",
+    "interface": "file",
+    "configSchema": {
+      "type": "object",
+      "required": ["path"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Output file; parent directories are created."
+        }
+      }
+    },
+    "capabilities": {
+      "incremental": false,
+      "cursorKinds": [],
+      "declaredSchema": false,
+      "merge": true,
+      "managedDdl": false,
+      "writeModes": ["merge", "replace"]
+    },
+    "examples": [
+      {
+        "title": "Write the stream to ./out/customers.json",
+        "config": {
+          "path": "./out/customers.json"
+        }
+      }
+    ],
+    "origin": "builtin"
+  }
+]

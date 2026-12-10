@@ -1,0 +1,18 @@
+# Generic REST API → NDJSON (the connector-rest manifest's own example, as a pipeline).
+# Validate:  API_TOKEN=x portara validate examples/rest-generic.yml --json
+# Extract:   API_TOKEN=x portara extract examples/rest-generic.yml --out .portara/out --cursor-file .portara/cursors.json --json
+version: 1
+pipeline: rest-generic
+source:
+  id: demo
+  type: rest
+  baseUrl: https://api.example.com
+  auth: { strategy: bearer, token: '${env.API_TOKEN}' }
+  pagination: { strategy: page, param: page, sizeParam: per_page, size: 100 }
+  streams:
+    - name: customers
+      request: { path: /customers, query: { updated_since: '{{ window.from }}' } }
+      records: '$.data[*]'
+      keyFields: [id]
+      window: { start: '2026-01-01', format: date-time }
+incremental: { cursorField: updated_at, overlap: 1h }

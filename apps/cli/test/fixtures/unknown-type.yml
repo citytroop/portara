@@ -1,0 +1,7 @@
+# A pipeline whose source engine this build does not carry.
+version: 1
+pipeline: someday
+source:
+  id: crm
+  type: mongodb-source
+  uri: mongodb://localhost/crm

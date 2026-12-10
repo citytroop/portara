@@ -1,0 +1,64 @@
+{
+  "name": "@portara-io/transform",
+  "version": "0.0.0",
+  "description": "Portara transform engine: declarative steps (map, filter, derive, lookup, rules) and script steps over NDJSON rows",
+  "keywords": [
+    "portara",
+    "etl",
+    "data-migration",
+    "transform",
+    "data-cleaning",
+    "mapping",
+    "ndjson",
+    "pipeline"
+  ],
+  "homepage": "https://github.com/citytroop/portara#readme",
+  "bugs": {
+    "url": "https://github.com/citytroop/portara/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/citytroop/portara.git",
+    "directory": "packages/transform"
+  },
+  "license": "Apache-2.0",
+  "author": "Dimitris Magdalinos",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@portara-io/core": "workspace:*",
+    "@portara-io/llm": "workspace:*",
+    "csv-parse": "^7.0.3",
+    "jexl": "^2.3.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@portara-io/testkit": "workspace:*",
+    "@types/node": "^22.19.15",
+    "tsdown": "^0.23.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.1"
+  }
+}

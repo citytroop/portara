@@ -1,0 +1,60 @@
+{
+  "name": "@portara-io/connector-rest",
+  "version": "0.0.0",
+  "description": "Portara source API engine: generic REST extraction with auth/pagination strategies, disk cache, rate limiting and cursors",
+  "keywords": [
+    "portara",
+    "etl",
+    "data-migration",
+    "rest-api",
+    "connector",
+    "pagination",
+    "extract",
+    "ndjson"
+  ],
+  "homepage": "https://github.com/citytroop/portara#readme",
+  "bugs": {
+    "url": "https://github.com/citytroop/portara/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/citytroop/portara.git",
+    "directory": "packages/connector-rest"
+  },
+  "license": "Apache-2.0",
+  "author": "Dimitris Magdalinos",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@portara-io/core": "workspace:*",
+    "jsonpath-plus": "^10.3.0"
+  },
+  "devDependencies": {
+    "@portara-io/testkit": "workspace:*",
+    "@types/node": "^22.19.15",
+    "tsdown": "^0.23.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.1"
+  }
+}

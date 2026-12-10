@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://portara.dev/schemas/v1/row-envelope.schema.json",
+  "title": "RowEnvelope",
+  "description": "One extracted row. meta.idempotencyKey is computed by the source engine at extraction and carried end-to-end.",
+  "type": "object",
+  "required": ["payload", "meta"],
+  "additionalProperties": false,
+  "properties": {
+    "payload": { "type": "object" },
+    "meta": {
+      "type": "object",
+      "required": [
+        "idempotencyKey",
+        "sourceId",
+        "streamId",
+        "runId",
+        "batchId",
+        "ordinal",
+        "extractedAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "idempotencyKey": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "sourceId": { "type": "string", "minLength": 1 },
+        "streamId": { "type": "string", "minLength": 1 },
+        "runId": { "type": "string", "minLength": 1 },
+        "batchId": { "type": "string", "minLength": 1 },
+        "ordinal": { "type": "integer", "minimum": 0 },
+        "extractedAt": { "type": "string", "format": "date-time" },
+        "raw": { "description": "Optional raw source record retained for exception snapshots." }
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "cursorFiles": ["f.csv"],
+  "rows": [
+    {
+      "key": "6279f518c178e312c656dc47553f537cd393c67a6a17ccc4285e467548f02207",
+      "payload": {
+        "d": "2025-01-05"
+      },
+      "raw": {
+        "d": "05/01/2025"
+      }
+    },
+    {
+      "key": "82b62171c46a1ae3c85936aac4bbe4ddc24e7d8eef7de95225e87e29f2abecad",
+      "payload": {
+        "d": "2025-02-06"
+      },
+      "raw": {
+        "d": "06/02/2025"
+      }
+    }
+  ],
+  "schema": {
+    "properties": {
+      "d": {
+        "format": "date",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "stats": {
+    "files": {
+      "matched": 1,
+      "read": 1,
+      "skipped": 0,
+      "withRejects": 0
+    },
+    "rows": {
+      "emitted": 2,
+      "empty": 0,
+      "rejected": 0
+    }
+  }
+}

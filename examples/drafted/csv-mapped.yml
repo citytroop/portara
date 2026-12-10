@@ -1,0 +1,27 @@
+# drafted by portara draft on 2026-12-10
+version: 1
+pipeline: mapped
+source:
+  id: mapped
+  type: csv
+  path: ./jan.csv
+  options:
+    delimiter: ;
+  fields:
+    Id:
+      type: integer
+    Date:
+      type: date
+      pattern: dd/MM/yyyy
+    Amount:
+      type: decimal
+      decimalSeparator: ","
+  fieldMap:
+    total:
+      negate: Amount
+    orderDate: Date
+    note: Memo
+key:
+  fields:
+    - orderDate
+    - total

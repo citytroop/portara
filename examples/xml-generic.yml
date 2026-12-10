@@ -1,0 +1,15 @@
+# One record per <Order>, flattened: Total, Total.@Ccy, Customer.City, …
+# Repeated <Line> elements become a list. Detect first:  portara detect ./in/orders.xml
+version: 1
+pipeline: orders-xml
+source:
+  id: orders
+  type: xml
+  path: ./in/orders-*.xml
+  options:
+    records: Orders/Order
+    arrays: [Lines/Line]
+  fields:
+    Total: { type: decimal }
+    Date: { type: date, pattern: yyyy-MM-dd }
+key: { fields: ['@id'] }

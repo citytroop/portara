@@ -1,0 +1,70 @@
+{
+  "cursorFiles": ["f.csv"],
+  "rows": [
+    {
+      "key": "870e1b5720981b8f362d4a8f18a404a8f0d4ca5b9599682721978fd7e61accda",
+      "payload": {
+        "amount": "-12.50",
+        "date": "2026-02-01"
+      },
+      "raw": {
+        "Amount": "12.50",
+        "Date": "2026-02-01",
+        "Ind": "D"
+      }
+    },
+    {
+      "key": "abbf3f5634b342feb2735751f35efdb96c57f6a9e5f936f3e243111ee4c743ef",
+      "payload": {
+        "amount": "100.00",
+        "date": "2026-02-02"
+      },
+      "raw": {
+        "Amount": "100.00",
+        "Date": "2026-02-02",
+        "Ind": "C"
+      }
+    }
+  ],
+  "schema": {
+    "properties": {
+      "amount": {
+        "format": "decimal",
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "decimal",
+          "nulls": 0
+        }
+      },
+      "date": {
+        "format": "date",
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "date",
+          "nulls": 0,
+          "patterns": ["yyyy-MM-dd"]
+        }
+      }
+    },
+    "type": "object"
+  },
+  "stats": {
+    "files": {
+      "matched": 1,
+      "read": 1,
+      "skipped": 0,
+      "withRejects": 0
+    },
+    "rows": {
+      "emitted": 2,
+      "empty": 0,
+      "rejected": 0
+    }
+  }
+}

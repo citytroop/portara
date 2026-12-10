@@ -1,0 +1,8 @@
+# The `auth-states` test plugin: `auth status` reports the status stored in
+# `<workDir>/auth/states.json`, verbatim.
+version: 1
+pipeline: auth-states
+plugins: ['./plugins/auth-states']
+source:
+  id: states
+  type: auth-states

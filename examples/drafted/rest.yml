@@ -1,0 +1,21 @@
+# drafted by portara draft on 2026-12-10
+version: 1
+pipeline: api
+source:
+  id: api
+  type: rest
+  baseUrl: http://127.0.0.1:PORT
+  auth:
+    strategy: none
+  pagination:
+    strategy: page
+    size: 25
+  streams:
+    - records: $.data[*]
+      keyFields:
+        - id
+      name: items
+      request:
+        path: /items
+incremental:
+  cursorField: updated_at

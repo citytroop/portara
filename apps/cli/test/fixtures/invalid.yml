@@ -1,0 +1,5 @@
+# Deliberately broken: wrong version, no pipeline name.
+version: 2
+source:
+  id: crm-export
+  type: csv

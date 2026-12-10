@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://portara.dev/schemas/v1/ndjson-record.schema.json",
+  "title": "NdjsonRecord",
+  "description": "One line of a portara-ndjson file: header, row, failed, batch or end. See specs/ndjson-format.md.",
+  "type": "object",
+  "oneOf": [
+    { "$ref": "#/$defs/header" },
+    { "$ref": "#/$defs/row" },
+    { "$ref": "#/$defs/failed" },
+    { "$ref": "#/$defs/batch" },
+    { "$ref": "#/$defs/end" }
+  ],
+  "$defs": {
+    "streamDescriptor": {
+      "type": "object",
+      "required": ["name", "supportsIncremental"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "schema": { "type": "object" },
+        "keyFields": { "type": "array", "items": { "type": "string" } },
+        "cursorField": { "type": "string" },
+        "supportsIncremental": { "type": "boolean" }
+      }
+    },
+    "header": {
+      "type": "object",
+      "required": ["type", "format", "formatVersion", "runId", "sourceId", "stream", "startedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "header" },
+        "format": { "const": "portara-ndjson" },
+        "formatVersion": { "const": 1 },
+        "runId": { "type": "string", "minLength": 1 },
+        "sourceId": { "type": "string", "minLength": 1 },
+        "stream": { "$ref": "#/$defs/streamDescriptor" },
+        "startedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "row": {
+      "type": "object",
+      "required": ["type", "row"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "row" },
+        "row": { "$ref": "https://portara.dev/schemas/v1/row-envelope.schema.json" }
+      }
+    },
+    "failed": {
+      "type": "object",
+      "required": ["type", "failure"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "failed" },
+        "failure": {
+          "type": "object",
+          "required": ["row", "stepId", "errorClass", "message"],
+          "additionalProperties": false,
+          "properties": {
+            "row": { "$ref": "https://portara.dev/schemas/v1/row-envelope.schema.json" },
+            "stepId": { "type": "string" },
+            "errorClass": { "enum": ["retryable", "terminal"] },
+            "message": { "type": "string" },
+            "detail": {}
+          }
+        }
+      }
+    },
+    "batch": {
+      "type": "object",
+      "required": ["type", "batchId", "seq", "streamId", "rowCount", "cursor"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "batch" },
+        "batchId": { "type": "string", "minLength": 1 },
+        "seq": { "type": "integer", "minimum": 0 },
+        "streamId": { "type": "string", "minLength": 1 },
+        "rowCount": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 1 },
+        "cursor": { "$ref": "https://portara.dev/schemas/v1/cursor.schema.json" }
+      }
+    },
+    "end": {
+      "type": "object",
+      "required": ["type", "rows", "batches", "cursor", "finishedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "end" },
+        "rows": { "type": "integer", "minimum": 0 },
+        "batches": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 1 },
+        "cursor": { "$ref": "https://portara.dev/schemas/v1/cursor.schema.json" },
+        "finishedAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

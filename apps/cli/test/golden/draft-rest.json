@@ -1,0 +1,29 @@
+{
+  "incremental": {
+    "cursorField": "updated_at"
+  },
+  "pipeline": "api",
+  "source": {
+    "auth": {
+      "strategy": "none"
+    },
+    "baseUrl": "http://127.0.0.1:PORT",
+    "id": "api",
+    "pagination": {
+      "size": 2,
+      "strategy": "page"
+    },
+    "streams": [
+      {
+        "keyFields": ["id"],
+        "name": "items",
+        "records": "$.data[*]",
+        "request": {
+          "path": "/items"
+        }
+      }
+    ],
+    "type": "rest"
+  },
+  "version": 1
+}

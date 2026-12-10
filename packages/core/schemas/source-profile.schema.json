@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://portara.dev/schemas/v1/source-profile.schema.json",
+  "title": "SourceProfile",
+  "description": "What `portara introspect` writes: per stream, per field, types, counts, masked shapes, candidate keys and cursors. Never a sample value.",
+  "type": "object",
+  "required": [
+    "profileVersion",
+    "sourceId",
+    "type",
+    "pipeline",
+    "generatedAt",
+    "runId",
+    "sampleRows",
+    "streams"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "profileVersion": { "const": 1 },
+    "sourceId": { "type": "string", "minLength": 1 },
+    "type": { "type": "string", "minLength": 1 },
+    "pipeline": { "type": "string", "minLength": 1 },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "runId": { "type": "string", "minLength": 1 },
+    "sampleRows": { "type": "integer", "minimum": 1 },
+    "streams": { "type": "array", "items": { "$ref": "#/$defs/stream" } }
+  },
+  "$defs": {
+    "stream": {
+      "type": "object",
+      "required": [
+        "name",
+        "supportsIncremental",
+        "rowsSampled",
+        "batchesRead",
+        "fields",
+        "otherKeys",
+        "candidateKeys",
+        "candidateCursors"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "supportsIncremental": { "type": "boolean" },
+        "cursorKind": { "$ref": "https://portara.dev/schemas/v1/cursor.schema.json#/$defs/kind" },
+        "declaredSchema": { "type": "object" },
+        "rowsSampled": { "type": "integer", "minimum": 0 },
+        "batchesRead": { "type": "integer", "minimum": 0 },
+        "fields": { "type": "array", "items": { "$ref": "#/$defs/field" } },
+        "otherKeys": { "type": "integer", "minimum": 0 },
+        "candidateKeys": {
+          "type": "array",
+          "items": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+        },
+        "candidateCursors": { "type": "array", "items": { "type": "string" } },
+        "declaredKeyFields": { "type": "array", "items": { "type": "string" } },
+        "declaredCursorField": { "type": "string" }
+      }
+    },
+    "field": {
+      "type": "object",
+      "required": [
+        "path",
+        "types",
+        "type",
+        "nulls",
+        "distinct",
+        "distinctCapped",
+        "shapes",
+        "candidateKey",
+        "candidateCursor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "types": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+        "type": { "type": "string" },
+        "textLooksLike": {
+          "type": "object",
+          "required": ["kind", "share"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "enum": ["date", "date-time", "decimal", "integer", "uuid"] },
+            "share": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "nulls": { "type": "integer", "minimum": 0 },
+        "distinct": { "type": "integer", "minimum": 0 },
+        "distinctCapped": { "type": "boolean" },
+        "length": {
+          "type": "object",
+          "required": ["min", "max"],
+          "additionalProperties": false,
+          "properties": {
+            "min": { "type": "integer", "minimum": 0 },
+            "max": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "shapes": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "required": ["shape", "count"],
+            "additionalProperties": false,
+            "properties": {
+              "shape": { "type": "string" },
+              "count": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "candidateKey": { "type": "boolean" },
+        "candidateCursor": { "type": "boolean" }
+      }
+    }
+  }
+}

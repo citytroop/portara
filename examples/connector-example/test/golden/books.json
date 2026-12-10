@@ -1,0 +1,62 @@
+[
+  {
+    "key": "7a183c69629687783b99a9d033fa68ddf778fcf46793798a1b5b4d7f0a6cbd80",
+    "payload": {
+      "author": "Mara Ellison",
+      "id": "bk_0001",
+      "isbn": "978-0-00-000001-1",
+      "pages": 312,
+      "publishedYear": 2019,
+      "title": "The Quiet Harbour",
+      "updatedAt": "2026-01-12T09:30:00Z"
+    }
+  },
+  {
+    "key": "91c96ede9186731847eed69530fd35b29738d277ee1f6e739b61bdea4ab6cb8c",
+    "payload": {
+      "author": "Tomas Verhoeven",
+      "id": "bk_0002",
+      "isbn": "978-0-00-000002-8",
+      "pages": 208,
+      "publishedYear": 2021,
+      "title": "Notes on Slow Rivers",
+      "updatedAt": "2026-02-03T14:05:00Z"
+    }
+  },
+  {
+    "key": "a6a3fea4f55410ad7d24eaa3477b50e4ffc6b3e7aad64b454d89303e734a4ccb",
+    "payload": {
+      "author": "Ines Okafor",
+      "id": "bk_0003",
+      "isbn": "978-0-00-000003-5",
+      "pages": 176,
+      "publishedYear": 2017,
+      "title": "A Field Guide to Clouds",
+      "updatedAt": "2026-03-05T12:00:00Z"
+    }
+  },
+  {
+    "key": "3286de5635f31add43e24bcc20bc1b13582831b82ff60865b7eb058ad3600eda",
+    "payload": {
+      "author": "Jonas Lindqvist",
+      "id": "bk_0004",
+      "isbn": "978-0-00-000004-2",
+      "pages": 264,
+      "publishedYear": 2023,
+      "title": "The Clockmaker's Garden",
+      "updatedAt": "2026-03-05T12:40:00Z"
+    }
+  },
+  {
+    "key": "96fe3b7ca2601566b91acb89ca92a5e8998e094b3b4627f4783d8d3d2d730049",
+    "payload": {
+      "author": "Amira Haddad",
+      "id": "bk_0005",
+      "isbn": null,
+      "pages": 148,
+      "publishedYear": 2024,
+      "title": "Bread, Salt and Weather",
+      "updatedAt": "2026-04-18T08:15:00Z"
+    }
+  }
+]

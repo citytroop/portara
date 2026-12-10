@@ -1,0 +1,10 @@
+# A valid `type: rest` pipeline pointed at a port nothing listens on: the
+# commands that use it (e.g. `portara auth`) never reach the network.
+version: 1
+pipeline: local
+source:
+  id: local-api
+  type: rest
+  baseUrl: http://127.0.0.1:9
+  streams:
+    - { name: items, request: { path: /items }, records: '$.data[*]', keyFields: [id] }

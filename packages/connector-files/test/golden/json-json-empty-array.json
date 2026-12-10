@@ -1,0 +1,21 @@
+{
+  "cursorFiles": ["f.json"],
+  "rows": [],
+  "schema": {
+    "properties": {},
+    "type": "object"
+  },
+  "stats": {
+    "files": {
+      "matched": 1,
+      "read": 1,
+      "skipped": 0,
+      "withRejects": 0
+    },
+    "rows": {
+      "emitted": 0,
+      "empty": 0,
+      "rejected": 0
+    }
+  }
+}

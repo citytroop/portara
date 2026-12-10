@@ -1,0 +1,69 @@
+{
+  "cursorFiles": ["f.csv"],
+  "rows": [
+    {
+      "key": "736e874c3a72305ea95c476338c81a12390a9a5c5d8f165c53275c7e7507dbb7",
+      "payload": {
+        "id": 1,
+        "v": null
+      },
+      "raw": {
+        "id": "1",
+        "v": null
+      }
+    },
+    {
+      "key": "a1db60026839a0fc9f76be23c30c562f33ccf9fcf4d20159aa945c4bb73434ab",
+      "payload": {
+        "id": 2,
+        "v": null
+      },
+      "raw": {
+        "id": "2",
+        "v": null
+      }
+    },
+    {
+      "key": "aca8c64775e2ac2a67352b08089d459645a99ff58a3f966912299312df7dbbfc",
+      "payload": {
+        "id": 3,
+        "v": null
+      },
+      "raw": {
+        "id": "3",
+        "v": null
+      }
+    }
+  ],
+  "schema": {
+    "properties": {
+      "id": {
+        "type": "integer"
+      },
+      "v": {
+        "type": "null",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 3,
+          "dominant": "null",
+          "nulls": 3
+        }
+      }
+    },
+    "type": "object"
+  },
+  "stats": {
+    "files": {
+      "matched": 1,
+      "read": 1,
+      "skipped": 0,
+      "withRejects": 0
+    },
+    "rows": {
+      "emitted": 3,
+      "empty": 0,
+      "rejected": 0
+    }
+  }
+}

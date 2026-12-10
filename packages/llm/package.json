@@ -1,0 +1,61 @@
+{
+  "name": "@portara-io/llm",
+  "version": "0.0.0",
+  "description": "Portara model provider: taxonomy, prompts, answer schema, disk cache, cost ledger, Anthropic provider and test providers",
+  "keywords": [
+    "portara",
+    "etl",
+    "data-migration",
+    "llm",
+    "classification",
+    "anthropic",
+    "claude",
+    "cache"
+  ],
+  "homepage": "https://github.com/citytroop/portara#readme",
+  "bugs": {
+    "url": "https://github.com/citytroop/portara/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/citytroop/portara.git",
+    "directory": "packages/llm"
+  },
+  "license": "Apache-2.0",
+  "author": "Dimitris Magdalinos",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@portara-io/core": "workspace:*",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@portara-io/testkit": "workspace:*",
+    "@types/node": "^22.19.15",
+    "tsdown": "^0.23.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.1"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "cursorFiles": [],
+  "rows": [
+    {
+      "key": "64005bb7021b003496d693ac6d69d9d6d7907c5a47820170e10d65c49c8b755f",
+      "payload": {
+        "amount": "000001250",
+        "city": "Athens",
+        "id": "0001",
+        "type": "D"
+      },
+      "raw": {
+        "amount": "000001250",
+        "city": "Athens",
+        "id": "0001",
+        "type": "D"
+      }
+    },
+    {
+      "key": "05646456af3ae240bee1fdc7b9dc9fbdfaba1b512d134bab47dcc0973689837e",
+      "payload": {
+        "amount": "000000100",
+        "city": "Volos",
+        "id": "0003",
+        "type": "D"
+      },
+      "raw": {
+        "amount": "000000100",
+        "city": "Volos",
+        "id": "0003",
+        "type": "D"
+      }
+    }
+  ],
+  "schema": {
+    "properties": {
+      "amount": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "string",
+          "nulls": 0
+        }
+      },
+      "city": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "string",
+          "nulls": 0
+        }
+      },
+      "id": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "string",
+          "nulls": 0
+        }
+      },
+      "type": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "string",
+          "nulls": 0
+        }
+      }
+    },
+    "type": "object"
+  },
+  "stats": {
+    "files": {
+      "matched": 1,
+      "read": 1,
+      "skipped": 0,
+      "withRejects": 1
+    },
+    "rows": {
+      "emitted": 2,
+      "empty": 0,
+      "rejected": 1,
+      "skipped": 0
+    }
+  }
+}

@@ -1,0 +1,16 @@
+version: 1
+pipeline: llm-demo
+source:
+  id: bank
+  type: csv
+  path: ./data/*.csv
+  fields: { id: { type: integer } }
+key: { fields: [id] }
+schema: { mode: infer, sampleRows: 100 }
+transforms:
+  - map:
+      amount: { cast: decimal }
+  - llm-classify:
+      instructions: ./classify.md
+      taxonomy: ./categories.yml
+      send: [merchant, amount]

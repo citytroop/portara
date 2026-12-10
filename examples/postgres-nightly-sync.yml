@@ -1,0 +1,25 @@
+# Postgres → Postgres nightly sync.
+#   portara extract examples/postgres-nightly-sync.yml --out crm.ndjson --cursor-file cursors.json
+#   portara transform examples/postgres-nightly-sync.yml --in crm.ndjson --out clean.ndjson
+#   portara load examples/postgres-nightly-sync.yml --in clean.ndjson
+# The same engine and connectors as a migration; `mode: sync` is a run policy:
+# resume from persisted cursors, re-read an overlap window, merge on the key.
+version: 1
+pipeline: crm-sync
+mode: sync
+source:
+  id: crm
+  type: postgres
+  connection: ${env.CRM_URL}
+  table: customers
+incremental: { cursorField: updated_at, overlap: 1h }
+target:
+  id: dw
+  type: postgres
+  connection: ${env.DW_URL}
+  table: customers
+  write: { mode: merge, keys: [customer_id] }
+schedule: { cron: '0 2 * * *', timezone: Europe/Athens, lock: true }
+staging: { retain: 30d }
+reconcile: { window: true, full: { every: 7d } }
+exceptions: { policy: continue, replayOpenOnNextRun: true, maxAttempts: 5 }

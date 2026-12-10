@@ -1,0 +1,9 @@
+version: 1
+pipeline: plugin-missing
+plugins: ['@portara-io/not-installed']
+source:
+  id: local-csv
+  type: csv
+  path: ./data/*.csv
+  bogus: true
+key: { fields: [id] }

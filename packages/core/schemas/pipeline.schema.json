@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://portara.dev/schemas/v1/pipeline.schema.json",
+  "title": "PipelineConfig",
+  "description": "A Portara pipeline YAML (M0 skeleton). Connector-specific bodies of `source` and `target` are validated against the connector's manifest, not here. Only `${env.NAME}` interpolation is allowed; there is no logic in YAML.",
+  "type": "object",
+  "required": ["version", "pipeline", "source"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "pipeline": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "description": "Slug identifying the pipeline; keys runs, cursors and exceptions in state.db."
+    },
+    "description": { "type": "string" },
+    "mode": {
+      "type": "string",
+      "enum": ["migration", "sync"],
+      "default": "migration",
+      "description": "migration: one-shot with a verified `done`. sync: recurring incremental runs from persisted cursors."
+    },
+    "plugins": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "pattern": "^(?!/)" },
+      "description": "npm package names or ./relative paths of connector plugins to load before resolving source.type and target.type."
+    },
+    "source": { "$ref": "#/$defs/connectorBlock" },
+    "target": { "$ref": "#/$defs/targetBlock" },
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "type": "string", "enum": ["infer", "declared"] },
+        "sampleRows": { "type": "integer", "minimum": 1 },
+        "onConflict": { "type": "string", "enum": ["widen", "exception", "fail"] }
+      }
+    },
+    "key": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Idempotency key policy. Omit for a sha256 content hash.",
+      "properties": {
+        "fields": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+        "strategy": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+      }
+    },
+    "incremental": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cursorField": { "type": "string", "minLength": 1 },
+        "overlap": { "$ref": "#/$defs/duration" },
+        "overlapDays": { "type": "integer", "minimum": 0 },
+        "overlapRows": { "type": "integer", "minimum": 0 },
+        "start": {
+          "type": "string",
+          "minLength": 1,
+          "description": "First window start when there is no cursor yet, or for every read when `portara extract --since` is given: an ISO date or date-time."
+        }
+      }
+    },
+    "transforms": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/transform" }
+    },
+    "exceptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "policy": { "type": "string", "enum": ["continue", "fail"] },
+        "maxRowErrors": { "type": "integer", "minimum": 0 },
+        "replayOpenOnNextRun": { "type": "boolean" },
+        "maxAttempts": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "reconcile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "counts": { "type": "boolean" },
+        "checksums": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "window": { "type": "boolean" },
+        "full": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "every": { "$ref": "#/$defs/duration" } }
+        }
+      }
+    },
+    "schedule": {
+      "type": "object",
+      "required": ["cron"],
+      "additionalProperties": false,
+      "properties": {
+        "cron": { "type": "string", "minLength": 1 },
+        "timezone": { "type": "string", "minLength": 1 },
+        "lock": { "type": "boolean" }
+      }
+    },
+    "staging": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "retain": { "$ref": "#/$defs/duration" } }
+    }
+  },
+  "$defs": {
+    "duration": {
+      "type": "string",
+      "pattern": "^[0-9]+(ms|s|m|h|d)$",
+      "description": "Integer plus unit: 500ms, 30s, 15m, 1h, 30d."
+    },
+    "connectorBlock": {
+      "type": "object",
+      "required": ["id", "type"],
+      "description": "Open object; the connector manifest's configSchema validates the rest.",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+        "type": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+      }
+    },
+    "write": {
+      "type": "object",
+      "required": ["mode"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "type": "string", "enum": ["append", "merge", "replace"] },
+        "keys": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "description": "Columns the merge upserts on. Either exactly [\"_portara_key\"] (the receipt number, the default) or payload columns alone; the receipt number is not a payload column, so mixing the two is refused."
+        }
+      }
+    },
+    "targetBlock": {
+      "type": "object",
+      "allOf": [
+        { "$ref": "#/$defs/connectorBlock" },
+        {
+          "type": "object",
+          "properties": {
+            "write": { "$ref": "#/$defs/write" },
+            "ddl": { "type": "string", "enum": ["managed", "none"] }
+          }
+        }
+      ]
+    },
+    "transform": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "map": { "type": "object" },
+        "filter": { "type": "string", "minLength": 1 },
+        "script": { "type": "string", "minLength": 1 },
+        "derive": { "type": "object" },
+        "lookup": { "type": "object" },
+        "rules": {
+          "anyOf": [
+            { "type": "string", "minLength": 1 },
+            { "type": "array", "minItems": 1 }
+          ]
+        },
+        "llm-classify": { "type": "object" }
+      }
+    }
+  }
+}

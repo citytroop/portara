@@ -1,0 +1,21 @@
+# drafted by portara draft on 2026-12-10
+version: 1
+pipeline: jan
+source:
+  id: jan
+  type: csv
+  path: ./jan.csv
+  options:
+    delimiter: ;
+  fields:
+    Id:
+      type: integer
+    Date:
+      type: date
+      pattern: dd/MM/yyyy
+    Amount:
+      type: decimal
+      decimalSeparator: ","
+key:
+  fields:
+    - Id

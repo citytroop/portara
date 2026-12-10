@@ -1,0 +1,28 @@
+{
+  "key": {
+    "fields": ["Id"]
+  },
+  "pipeline": "jan",
+  "source": {
+    "fields": {
+      "Amount": {
+        "decimalSeparator": ",",
+        "type": "decimal"
+      },
+      "Date": {
+        "pattern": "dd/MM/yyyy",
+        "type": "date"
+      },
+      "Id": {
+        "type": "integer"
+      }
+    },
+    "id": "jan",
+    "options": {
+      "delimiter": ";"
+    },
+    "path": "./jan.csv",
+    "type": "csv"
+  },
+  "version": 1
+}

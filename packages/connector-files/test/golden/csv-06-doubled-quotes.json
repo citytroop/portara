@@ -1,0 +1,54 @@
+{
+  "cursorFiles": ["f.csv"],
+  "rows": [
+    {
+      "key": "4f9fb4e4dd95d55ae345ceedbfcb3b6280ef889fded83dcd9ab944f6326d459b",
+      "payload": {
+        "id": "1",
+        "note": "say \"hi\""
+      },
+      "raw": {
+        "id": "1",
+        "note": "say \"hi\""
+      }
+    }
+  ],
+  "schema": {
+    "properties": {
+      "id": {
+        "type": "integer",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 1,
+          "dominant": "integer",
+          "nulls": 0
+        }
+      },
+      "note": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 1,
+          "dominant": "string",
+          "nulls": 0
+        }
+      }
+    },
+    "type": "object"
+  },
+  "stats": {
+    "files": {
+      "matched": 1,
+      "read": 1,
+      "skipped": 0,
+      "withRejects": 0
+    },
+    "rows": {
+      "emitted": 1,
+      "empty": 0,
+      "rejected": 0
+    }
+  }
+}

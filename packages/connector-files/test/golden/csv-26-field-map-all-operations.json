@@ -1,0 +1,131 @@
+{
+  "cursorFiles": ["f.csv"],
+  "rows": [
+    {
+      "key": "679500f2517d0986c702cb65ea9d736bb6dfb22ef7ace91c37ff95200190dae3",
+      "payload": {
+        "cardSuffix": "12345",
+        "fullName": "Ada Lovelace",
+        "orderId": "A1",
+        "origin": "legacy-erp",
+        "status": "active",
+        "total": "-12.50",
+        "who": {
+          "first": "Lovelace"
+        }
+      },
+      "raw": {
+        "Account #": "-12345",
+        "First": "Ada",
+        "Last": "Lovelace",
+        "Order No": "A1",
+        "St": "A",
+        "Total": "12.50"
+      }
+    },
+    {
+      "key": "509146ac1ee8c90d16e351048d8d331407b943ca63ea68f76786196c321130d9",
+      "payload": {
+        "cardSuffix": null,
+        "fullName": "Grace",
+        "orderId": "A2",
+        "origin": "legacy-erp",
+        "status": "deleted",
+        "total": "-3.00",
+        "who": {
+          "first": "Grace"
+        }
+      },
+      "raw": {
+        "Account #": "none",
+        "First": "Grace",
+        "Last": null,
+        "Order No": "A2",
+        "St": "D",
+        "Total": "3.00"
+      }
+    }
+  ],
+  "schema": {
+    "properties": {
+      "cardSuffix": {
+        "type": ["integer", "null"],
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "integer",
+          "nulls": 1
+        }
+      },
+      "fullName": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "string",
+          "nulls": 0
+        }
+      },
+      "orderId": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "string",
+          "nulls": 0
+        }
+      },
+      "origin": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "string",
+          "nulls": 0
+        }
+      },
+      "status": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "string",
+          "nulls": 0
+        }
+      },
+      "total": {
+        "format": "decimal",
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "decimal",
+          "nulls": 0
+        }
+      },
+      "who": {
+        "type": "object"
+      }
+    },
+    "type": "object"
+  },
+  "stats": {
+    "files": {
+      "matched": 1,
+      "read": 1,
+      "skipped": 0,
+      "withRejects": 0
+    },
+    "rows": {
+      "emitted": 2,
+      "empty": 0,
+      "rejected": 0
+    }
+  }
+}

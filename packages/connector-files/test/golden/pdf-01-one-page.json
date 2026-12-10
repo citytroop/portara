@@ -1,0 +1,71 @@
+{
+  "cursorFiles": ["f.pdf"],
+  "rows": [
+    {
+      "key": "4aa272424560f129c1c59e837729b0d9eafae48ded68867bf8688948136f34d5",
+      "payload": {
+        "Amount": "12.30",
+        "Date": "2026-02-01",
+        "Description": "SHOP ONE"
+      },
+      "raw": {
+        "Amount": "12.30",
+        "Date": "01/02/2026",
+        "Description": "SHOP ONE"
+      }
+    },
+    {
+      "key": "7e9d81c531c6447a47693ab2028c89e88e37ee2116b492a7c4f9c3e6d4161c7a",
+      "payload": {
+        "Amount": "-3.50",
+        "Date": "2026-02-02",
+        "Description": "CAFE TWO"
+      },
+      "raw": {
+        "Amount": "-3.50",
+        "Date": "02/02/2026",
+        "Description": "CAFE TWO"
+      }
+    }
+  ],
+  "schema": {
+    "properties": {
+      "Amount": {
+        "format": "decimal",
+        "type": "string"
+      },
+      "Date": {
+        "format": "date",
+        "type": "string"
+      },
+      "Description": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "string",
+          "nulls": 0
+        }
+      }
+    },
+    "type": "object"
+  },
+  "stats": {
+    "files": {
+      "matched": 1,
+      "read": 1,
+      "skipped": 0,
+      "withRejects": 0
+    },
+    "pages": {
+      "read": 1,
+      "withoutHeader": 0
+    },
+    "rows": {
+      "emitted": 2,
+      "empty": 0,
+      "rejected": 0
+    }
+  }
+}

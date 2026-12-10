@@ -1,0 +1,7 @@
+node_modules
+dist
+pnpm-lock.yaml
+.portara
+*.md
+# written byte for byte by `portara draft` (scripts/verify-m3.sh); formatting them would hide what draft emits
+examples/drafted

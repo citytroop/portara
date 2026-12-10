@@ -1,0 +1,12 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+  - 'examples/connector-example'
+
+# pnpm 10 supply-chain policy: only the packages listed here may run their
+# postinstall scripts. better-sqlite3 compiles its native binding and esbuild
+# fetches its platform binary. Without this list pnpm 10 refuses
+# --frozen-lockfile installs with ERR_PNPM_IGNORED_BUILDS.
+onlyBuiltDependencies:
+  - better-sqlite3
+  - esbuild

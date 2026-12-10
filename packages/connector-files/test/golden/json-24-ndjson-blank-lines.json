@@ -1,0 +1,51 @@
+{
+  "cursorFiles": ["f.json"],
+  "rows": [
+    {
+      "key": "1d916682bf16c42c1d20e586b3160c7911a42ef371c8a317031269e6b542105e",
+      "payload": {
+        "a": 1
+      },
+      "raw": {
+        "a": 1
+      }
+    },
+    {
+      "key": "e02b9930d5e757679ad74629b04bf05758a90627ff4b835670d1ccbd1749c555",
+      "payload": {
+        "a": 2
+      },
+      "raw": {
+        "a": 2
+      }
+    }
+  ],
+  "schema": {
+    "properties": {
+      "a": {
+        "type": "integer",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "integer",
+          "nulls": 0
+        }
+      }
+    },
+    "type": "object"
+  },
+  "stats": {
+    "files": {
+      "matched": 1,
+      "read": 1,
+      "skipped": 0,
+      "withRejects": 0
+    },
+    "rows": {
+      "emitted": 2,
+      "empty": 0,
+      "rejected": 0
+    }
+  }
+}

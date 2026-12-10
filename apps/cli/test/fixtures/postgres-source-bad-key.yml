@@ -1,0 +1,9 @@
+# A postgres source block with a property the engine's configSchema does not declare.
+version: 1
+pipeline: crm-typo
+source:
+  id: crm
+  type: postgres
+  connection: postgres://u:p@localhost/crm
+  table: customers
+  tabel: customers

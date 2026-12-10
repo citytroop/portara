@@ -1,0 +1,31 @@
+{
+  "name": "portara-monorepo",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@10.12.4",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "pack:check": "node scripts/check-package-files.mjs",
+    "cli": "pnpm --filter @portara-io/cli",
+    "core": "pnpm --filter @portara-io/core",
+    "connectors:registry": "node apps/cli/dist/bin.js connectors list --json > specs/connectors.json && prettier --write specs/connectors.json"
+  },
+  "devDependencies": {
+    "@portara-io/connector-example": "workspace:*",
+    "@portara-io/eslint-prettier": "workspace:*",
+    "@portara-io/plugin-fixture": "workspace:*",
+    "eslint": "^10.11.0",
+    "prettier": "^3.9.9",
+    "typescript": "^5.9.3"
+  }
+}

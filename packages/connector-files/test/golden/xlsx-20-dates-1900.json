@@ -1,0 +1,42 @@
+{
+  "cursorFiles": ["f.xlsx"],
+  "rows": [
+    {
+      "key": "0e7be23d40b305e32ab7af66492bbd2122fbef31366234341e227ae1b20dd23d",
+      "payload": {
+        "d": "2025-01-01",
+        "dt": "2025-01-01T12:00:00.000Z"
+      },
+      "raw": {
+        "d": "2025-01-01",
+        "dt": "2025-01-01T12:00:00.000Z"
+      }
+    }
+  ],
+  "schema": {
+    "properties": {
+      "d": {
+        "format": "date",
+        "type": "string"
+      },
+      "dt": {
+        "format": "date-time",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "stats": {
+    "files": {
+      "matched": 1,
+      "read": 1,
+      "skipped": 0,
+      "withRejects": 0
+    },
+    "rows": {
+      "emitted": 1,
+      "empty": 0,
+      "rejected": 0
+    }
+  }
+}

@@ -1,0 +1,22 @@
+# A PDF with a text layer and a table. The column edges come from
+#   portara detect ./in/statement.pdf
+# and belong to one layout: a report from another system needs its own file.
+version: 1
+pipeline: statement-pdf
+source:
+  id: statement
+  type: pdf
+  path: ./in/statement-*.pdf
+  options:
+    header: { required: [Date, Description, Amount] }
+    columns:
+      - { name: Date, from: 40, to: 95 }
+      - { name: Description, from: 95, to: 380 }
+      - { name: Amount, from: 380, to: 470 }
+    rowAnchor: Date
+    ignoreLines: ['^Page \d+ of \d+$']
+    endBefore: '^Closing balance'
+  fields:
+    Date: { type: date, pattern: dd/MM/yyyy }
+    Amount: { type: decimal, locale: en }
+  onError: reject # recommended for the first real file of a new layout

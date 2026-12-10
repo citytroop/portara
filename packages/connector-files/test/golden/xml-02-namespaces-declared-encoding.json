@@ -1,0 +1,64 @@
+{
+  "cursorFiles": ["f.xml"],
+  "rows": [
+    {
+      "key": "6145b57e929d90c9b752f397f9340fa83c7fdf86fd83d8a42f2c37eb7c52b055",
+      "payload": {
+        "city": "Αθήνα",
+        "id": 1
+      },
+      "raw": {
+        "City": "Αθήνα",
+        "Id": "1"
+      }
+    },
+    {
+      "key": "a6a6c22b69561637f351f532234bb70e736ba1baff35e1afab08029d9036b277",
+      "payload": {
+        "city": null,
+        "id": 2
+      },
+      "raw": {
+        "Id": "2"
+      }
+    }
+  ],
+  "schema": {
+    "properties": {
+      "city": {
+        "type": ["string", "null"],
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "string",
+          "nulls": 1
+        }
+      },
+      "id": {
+        "type": "integer",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "integer",
+          "nulls": 0
+        }
+      }
+    },
+    "type": "object"
+  },
+  "stats": {
+    "files": {
+      "matched": 1,
+      "read": 1,
+      "skipped": 0,
+      "withRejects": 0
+    },
+    "rows": {
+      "emitted": 2,
+      "empty": 0,
+      "rejected": 0
+    }
+  }
+}

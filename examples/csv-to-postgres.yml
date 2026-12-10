@@ -1,0 +1,39 @@
+# CSV → Postgres one-shot migration.
+# Validate:  PG_URL=postgres://... portara validate examples/csv-to-postgres.yml --json
+# Note: inside { } flow mappings an env reference must be quoted: "${env.NAME}".
+version: 1
+pipeline: legacy-customers
+source:
+  id: crm-export
+  type: csv
+  path: ./data/customers-*.csv
+  options: { delimiter: ';', encoding: latin1 }
+schema: { mode: infer, sampleRows: 10000, onConflict: widen }
+key: { fields: [KundenNr] } # omit → sha256 content hash
+transforms:
+  - map:
+      customer_id:
+        from: KundenNr
+        cast: integer
+      full_name:
+        from: Name
+      balance:
+        cast: decimal
+        locale: de
+      country:
+        default: GR
+      # Expressions are jexl: helpers (lower, upper, trim, ...) but no method calls
+      # such as email.split('@'), so derive values with helpers instead.
+      email_lower:
+        expression: 'email != null ? email|lower : null'
+  - filter: "status != 'DELETED'"
+  - script: ./steps/normalize-phone.mjs
+target:
+  id: warehouse
+  type: postgres
+  connection: ${env.PG_URL}
+  table: customers
+  write: { mode: merge, keys: [customer_id] }
+  ddl: managed
+exceptions: { policy: continue, maxRowErrors: 1000 } # circuit breaker
+reconcile: { counts: true, checksums: [customer_id, balance] }

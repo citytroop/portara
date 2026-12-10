@@ -1,0 +1,66 @@
+{
+  "name": "@portara-io/connector-sql",
+  "version": "0.0.0",
+  "description": "Portara PostgreSQL and MySQL source and load destination engines via Kysely",
+  "keywords": [
+    "portara",
+    "etl",
+    "data-migration",
+    "postgres",
+    "mysql",
+    "sql",
+    "upsert",
+    "connector"
+  ],
+  "homepage": "https://github.com/citytroop/portara#readme",
+  "bugs": {
+    "url": "https://github.com/citytroop/portara/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/citytroop/portara.git",
+    "directory": "packages/connector-sql"
+  },
+  "license": "Apache-2.0",
+  "author": "Dimitris Magdalinos",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@portara-io/core": "workspace:*",
+    "kysely": "^0.29.6",
+    "mysql2": "^3.24.5",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@portara-io/testkit": "workspace:*",
+    "@testcontainers/mysql": "^12.2.0",
+    "@testcontainers/postgresql": "^12.2.0",
+    "@types/node": "^22.19.15",
+    "@types/pg": "^8",
+    "tsdown": "^0.23.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.1"
+  }
+}

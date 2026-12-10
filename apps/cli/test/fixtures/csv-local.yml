@@ -1,0 +1,9 @@
+version: 1
+pipeline: local-csv
+source:
+  id: local-csv
+  type: csv
+  path: ./data/*.csv
+  fields: { id: { type: integer } }
+key: { fields: [id] }
+schema: { mode: infer, sampleRows: 100 }

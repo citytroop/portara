@@ -1,0 +1,32 @@
+{
+  "data": [
+    {
+      "id": "bk_0001",
+      "title": "The Quiet Harbour",
+      "author": "Mara Ellison",
+      "isbn": "978-0-00-000001-1",
+      "published_year": 2019,
+      "pages": 312,
+      "updated_at": "2026-01-12T09:30:00Z"
+    },
+    {
+      "id": "bk_0002",
+      "title": "Notes on Slow Rivers",
+      "author": "Tomas Verhoeven",
+      "isbn": "978-0-00-000002-8",
+      "published_year": 2021,
+      "pages": 208,
+      "updated_at": "2026-02-03T14:05:00Z"
+    },
+    {
+      "id": "bk_0003",
+      "title": "A Field Guide to Clouds",
+      "author": "Ines Okafor",
+      "isbn": "978-0-00-000003-5",
+      "published_year": 2017,
+      "pages": 176,
+      "updated_at": "2026-03-05T12:00:00Z"
+    }
+  ],
+  "meta": { "page": 1, "per_page": 3, "total_pages": 2 }
+}

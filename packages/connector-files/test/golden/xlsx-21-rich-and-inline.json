@@ -1,0 +1,51 @@
+{
+  "cursorFiles": ["f.xlsx"],
+  "rows": [
+    {
+      "key": "086154a9a1d531900ccc575c06cd07865ae782194315994dffc839e7d9798f9d",
+      "payload": {
+        "t": "Hello World"
+      },
+      "raw": {
+        "t": "Hello World"
+      }
+    },
+    {
+      "key": "d0635c88ddbe14ba28d69174e663b280b38ae6fe42a75eae7c98ed94ee9e25cd",
+      "payload": {
+        "t": "plain"
+      },
+      "raw": {
+        "t": "plain"
+      }
+    }
+  ],
+  "schema": {
+    "properties": {
+      "t": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "string",
+          "nulls": 0
+        }
+      }
+    },
+    "type": "object"
+  },
+  "stats": {
+    "files": {
+      "matched": 1,
+      "read": 1,
+      "skipped": 0,
+      "withRejects": 0
+    },
+    "rows": {
+      "emitted": 2,
+      "empty": 0,
+      "rejected": 0
+    }
+  }
+}

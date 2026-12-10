@@ -1,0 +1,44 @@
+{
+  "name": "@portara-io/connector-example",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Reference Portara connector: a source for the fictional Bookshelf API, built as a profile on the generic REST engine and shipped as a plugin",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "portara": {
+    "plugin": 1
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "mock": "node scripts/mock-server.mjs"
+  },
+  "dependencies": {
+    "@portara-io/connector-rest": "workspace:*"
+  },
+  "peerDependencies": {
+    "@portara-io/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@portara-io/core": "workspace:*",
+    "@portara-io/testkit": "workspace:*",
+    "@types/node": "^22.19.15",
+    "tsdown": "^0.23.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.1"
+  }
+}

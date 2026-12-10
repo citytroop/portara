@@ -1,0 +1,21 @@
+# A fixed-length file: one header line, detail lines marked D, one trailer line,
+# amounts with two implied decimals. Detect first:  portara detect ./in/payments.txt
+version: 1
+pipeline: payments-flr
+source:
+  id: payments
+  type: flr
+  path: ./in/payments-*.txt
+  options:
+    encoding: windows-1253
+    recordLength: 53
+    skipLines: 1
+    skipFooterLines: 1
+    include: { start: 1, length: 1, equals: D }
+    columns:
+      - { name: id, start: 2, length: 10 }
+      - { name: name, start: 12, length: 30 }
+      - { name: amount, start: 42, length: 12 }
+  fields:
+    amount: { type: decimal, impliedDecimals: 2 }
+key: { fields: [id] }

@@ -1,0 +1,25 @@
+# A source that comes from a plugin package: the reference connector in
+# examples/connector-example, for the fictional Bookshelf API. `plugins:` names the
+# package; `type: bookshelf` is the engine it adds. docs/guides/building-a-connector.md
+# builds this connector step by step.
+# The API does not exist, so the package ships a stand-in that serves its test fixtures:
+#   node examples/connector-example/scripts/mock-server.mjs
+#   export BOOKSHELF_TOKEN=any-value BOOKSHELF_URL=http://127.0.0.1:8787/v1
+# Validate:  portara validate examples/connector-example.yml --json
+# Extract:   portara extract examples/connector-example.yml --out .portara/books.ndjson --cursor-file .portara/cursors.json --json
+# Load:      portara load examples/connector-example.yml --in .portara/books.ndjson
+version: 1
+pipeline: connector-example
+plugins: ['@portara-io/connector-example']
+source:
+  id: bookshelf
+  type: bookshelf
+  token: ${env.BOOKSHELF_TOKEN}
+  baseUrl: ${env.BOOKSHELF_URL}
+  pageSize: 100
+incremental: { start: '2026-01-01', overlap: 1h }
+target:
+  id: books-file
+  type: ndjson
+  path: ./out/books.ndjson
+  write: { mode: merge }

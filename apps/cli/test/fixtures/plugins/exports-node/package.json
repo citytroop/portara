@@ -1,0 +1,13 @@
+{
+  "name": "exports-node",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "require": "./missing.cjs",
+      "node": "./index.js"
+    }
+  }
+}

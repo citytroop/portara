@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://portara.dev/schemas/v1/cursor.schema.json",
+  "title": "Cursor",
+  "description": "Resume position emitted with every SourceBatch. The value shape depends on kind; the binder stores it opaquely.",
+  "type": "object",
+  "required": ["kind", "value"],
+  "additionalProperties": false,
+  "properties": {
+    "kind": { "$ref": "#/$defs/kind" },
+    "value": {
+      "description": "none: null · timestamp: ISO-8601 string · keyset: string|number · token: string · file-watermark: array of {name,mtime,hash} · custom: any JSON"
+    }
+  },
+  "$defs": {
+    "kind": {
+      "type": "string",
+      "enum": ["none", "timestamp", "keyset", "token", "file-watermark", "custom"]
+    }
+  }
+}

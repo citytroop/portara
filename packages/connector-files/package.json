@@ -1,0 +1,71 @@
+{
+  "name": "@portara-io/connector-files",
+  "version": "0.0.0",
+  "description": "Portara source file engine: CSV, XLSX and JSON/NDJSON with a YAML field spec, type inference, a file-watermark cursor and a detection pass",
+  "keywords": [
+    "portara",
+    "etl",
+    "data-migration",
+    "csv",
+    "xlsx",
+    "json",
+    "xml",
+    "connector"
+  ],
+  "homepage": "https://github.com/citytroop/portara#readme",
+  "bugs": {
+    "url": "https://github.com/citytroop/portara/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/citytroop/portara.git",
+    "directory": "packages/connector-files"
+  },
+  "license": "Apache-2.0",
+  "author": "Dimitris Magdalinos",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@portara-io/core": "workspace:*",
+    "chardet": "^2.2.0",
+    "csv-stringify": "^6.9.0",
+    "csv-parse": "^7.0.3",
+    "saxes": "^6.0.0",
+    "stream-chain": "^4.2.6",
+    "stream-json": "^3.7.0",
+    "tinyglobby": "^0.2.17",
+    "unpdf": "1.8.1",
+    "yauzl": "^3.4.0"
+  },
+  "devDependencies": {
+    "@portara-io/testkit": "workspace:*",
+    "@types/node": "^22.19.15",
+    "@types/stream-json": "^1.7.8",
+    "@types/yauzl": "^2.10.3",
+    "fast-check": "^4.10.2",
+    "tsdown": "^0.23.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.1"
+  }
+}

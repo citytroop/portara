@@ -1,0 +1,24 @@
+# A CSV export reshaped at the source: the record holds only the mapped fields,
+# and the key is computed over them. Detect first:  portara detect ./exports/orders.csv
+version: 1
+pipeline: orders-mapped
+source:
+  id: erp-orders
+  type: csv
+  path: ./exports/orders-*.csv
+  options:
+    delimiter: ';'
+    header: { required: [Order No, Total] } # the header sits under a title block
+  fields:
+    Total: { type: decimal, locale: el }
+    Debit: { type: decimal, locale: el }
+    Credit: { type: decimal, locale: el }
+  fieldMap:
+    orderId: Order No
+    origin: { const: legacy-erp }
+    customer: { concat: [First, Last], separator: ' ' }
+    status: { lookup: St, table: { A: active, D: deleted }, default: unknown }
+    total: Total
+    balance: { first: [Credit, { negate: Debit }] }
+    address.town: Town/City
+key: { fields: [orderId] }

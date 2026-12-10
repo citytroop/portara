@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+coverage/
+
+# Logs
+logs/
+*.log
+
+# Secrets and local settings. Never commit these.
+# .env.example is the template: copy it to .env and fill in real values.
+.env*
+!.env.example
+*.pem
+*.PEM
+
+# Portara project-local state (state.db, staging, auth sessions, raw caches)
+.portara/
+
+# Extract and load outputs (may hold real data)
+out/
+
+# OS, editors and personal tooling
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+.history/
+.vscode/.history/
+.clinerules-*
+
+# Plugin-loader test fixtures: hand-written packages the resolver finds by walking node_modules
+!apps/cli/test/fixtures/plugins/node_modules/
+!apps/cli/test/fixtures/plugins-broken/node_modules/
+
+# Tarballs from scripts/pack-all.sh
+dist-packs/

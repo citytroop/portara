@@ -1,0 +1,14 @@
+# A report workbook with a title block above the header row.
+# Detect first:  portara detect ./reports/2026-01.xlsx
+version: 1
+pipeline: monthly-report
+source:
+  id: report
+  type: xlsx
+  path: ./reports/*.xlsx
+  options: { sheet: 1, headerRow: 7 }
+  fields:
+    Date: { type: date, pattern: dd/MM/yyyy }
+    Amount: { type: decimal, scale: 2 }
+key: { fields: [Reference] }
+schema: { mode: infer, sampleRows: 500 }

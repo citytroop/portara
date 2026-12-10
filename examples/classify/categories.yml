@@ -1,0 +1,7 @@
+# The closed list the model may answer from: group, category, optional detail.
+- Account:
+    - Access: [Password reset, Locked out]
+    - Billing
+- Product:
+    - Bug report
+    - Feature request

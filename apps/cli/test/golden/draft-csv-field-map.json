@@ -1,0 +1,35 @@
+{
+  "key": {
+    "fields": ["ref"]
+  },
+  "pipeline": "jan",
+  "source": {
+    "fieldMap": {
+      "day": "Date",
+      "ref": "Id",
+      "total": {
+        "negate": "Amount"
+      }
+    },
+    "fields": {
+      "Amount": {
+        "decimalSeparator": ",",
+        "type": "decimal"
+      },
+      "Date": {
+        "pattern": "dd/MM/yyyy",
+        "type": "date"
+      },
+      "Id": {
+        "type": "integer"
+      }
+    },
+    "id": "jan",
+    "options": {
+      "delimiter": ";"
+    },
+    "path": "./jan.csv",
+    "type": "csv"
+  },
+  "version": 1
+}

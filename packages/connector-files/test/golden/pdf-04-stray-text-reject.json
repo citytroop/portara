@@ -1,0 +1,71 @@
+{
+  "cursorFiles": [],
+  "rows": [
+    {
+      "key": "73369ef58668fd6b3ac8a0e9f0762a41f01656bd32593fc9826f5752b515611b",
+      "payload": {
+        "Amount": "1.00",
+        "Date": "2026-02-01",
+        "Description": "OK"
+      },
+      "raw": {
+        "Amount": "1.00",
+        "Date": "01/02/2026",
+        "Description": "OK"
+      }
+    },
+    {
+      "key": "6725a4d2581d1b7a0c40f6c69bd66cebf2f130a5cb3795eb4820f70e392267f0",
+      "payload": {
+        "Amount": "3.00",
+        "Date": "2026-02-03",
+        "Description": "OK TOO"
+      },
+      "raw": {
+        "Amount": "3.00",
+        "Date": "03/02/2026",
+        "Description": "OK TOO"
+      }
+    }
+  ],
+  "schema": {
+    "properties": {
+      "Amount": {
+        "format": "decimal",
+        "type": "string"
+      },
+      "Date": {
+        "format": "date",
+        "type": "string"
+      },
+      "Description": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "string",
+          "nulls": 0
+        }
+      }
+    },
+    "type": "object"
+  },
+  "stats": {
+    "files": {
+      "matched": 1,
+      "read": 1,
+      "skipped": 0,
+      "withRejects": 1
+    },
+    "pages": {
+      "read": 1,
+      "withoutHeader": 0
+    },
+    "rows": {
+      "emitted": 2,
+      "empty": 0,
+      "rejected": 1
+    }
+  }
+}

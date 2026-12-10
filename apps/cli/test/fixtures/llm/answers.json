@@ -1,0 +1,37 @@
+{
+  "answers": [
+    {
+      "match": { "merchant": "Tesco" },
+      "answer": {
+        "categoryGroup": "Expenses",
+        "category": "Groceries",
+        "categoryDetail": null,
+        "confidence": 0.95,
+        "note": "supermarket",
+        "flags": []
+      }
+    },
+    {
+      "match": { "merchant": "Ryanair" },
+      "answer": {
+        "categoryGroup": "Expenses",
+        "category": "Travel",
+        "categoryDetail": "Flights",
+        "confidence": 0.9,
+        "note": "airline",
+        "flags": []
+      }
+    },
+    {
+      "match": { "merchant": "Acme Ltd" },
+      "answer": {
+        "categoryGroup": "Income",
+        "category": "Salary",
+        "categoryDetail": null,
+        "confidence": 0.85,
+        "note": "payroll",
+        "flags": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "name": "@portara-io/plugin-fixture",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Test-only Portara plugin: the fixture engines and the in-memory destination, for exercising the plugin loader",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "portara": {
+    "plugin": 1
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@portara-io/testkit": "workspace:*"
+  },
+  "peerDependencies": {
+    "@portara-io/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.15",
+    "tsdown": "^0.23.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.1"
+  }
+}

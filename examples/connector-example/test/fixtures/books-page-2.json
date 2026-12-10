@@ -1,0 +1,23 @@
+{
+  "data": [
+    {
+      "id": "bk_0004",
+      "title": "The Clockmaker's Garden",
+      "author": "Jonas Lindqvist",
+      "isbn": "978-0-00-000004-2",
+      "published_year": 2023,
+      "pages": 264,
+      "updated_at": "2026-03-05T12:40:00Z"
+    },
+    {
+      "id": "bk_0005",
+      "title": "Bread, Salt and Weather",
+      "author": "Amira Haddad",
+      "isbn": null,
+      "published_year": 2024,
+      "pages": 148,
+      "updated_at": "2026-04-18T08:15:00Z"
+    }
+  ],
+  "meta": { "page": 2, "per_page": 3, "total_pages": 2 }
+}

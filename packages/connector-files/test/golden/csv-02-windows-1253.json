@@ -1,0 +1,54 @@
+{
+  "cursorFiles": ["f.csv"],
+  "rows": [
+    {
+      "key": "bcf61b9315b4ee61667fd1ecd5529882ccd68998283de2f34c7843825580e988",
+      "payload": {
+        "city": "Αθήνα",
+        "id": "1"
+      },
+      "raw": {
+        "city": "Αθήνα",
+        "id": "1"
+      }
+    }
+  ],
+  "schema": {
+    "properties": {
+      "city": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 1,
+          "dominant": "string",
+          "nulls": 0
+        }
+      },
+      "id": {
+        "type": "integer",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 1,
+          "dominant": "integer",
+          "nulls": 0
+        }
+      }
+    },
+    "type": "object"
+  },
+  "stats": {
+    "files": {
+      "matched": 1,
+      "read": 1,
+      "skipped": 0,
+      "withRejects": 0
+    },
+    "rows": {
+      "emitted": 1,
+      "empty": 0,
+      "rejected": 0
+    }
+  }
+}

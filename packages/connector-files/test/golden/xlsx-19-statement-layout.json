@@ -1,0 +1,96 @@
+{
+  "cursorFiles": ["f.xlsx"],
+  "rows": [
+    {
+      "key": "4ce89decff1e30ffb6a957866e48c3dcf1fdfde2df1cc42df68971abe1c98899",
+      "payload": {
+        "Amount": "12.30",
+        "Date": "2025-01-05",
+        "Description": "SHOP ONE          LONDON",
+        "Reference": "AT250050001"
+      },
+      "raw": {
+        "Amount": 12.3,
+        "Date": "05/01/2025",
+        "Description": "SHOP ONE          LONDON",
+        "Reference": "AT250050001"
+      }
+    },
+    {
+      "key": "12b6a9b2d6a98cb17c674cf74eed6d96a5e5f414e06b389ca4906c9492f84d8f",
+      "payload": {
+        "Amount": "7.00",
+        "Date": "2025-01-04",
+        "Description": "SHOP TWO          LONDON",
+        "Reference": "AT250040002"
+      },
+      "raw": {
+        "Amount": 7,
+        "Date": "04/01/2025",
+        "Description": "SHOP TWO          LONDON",
+        "Reference": "AT250040002"
+      }
+    },
+    {
+      "key": "76abe24ad7d3f9bb252e4bd7ed6fa3d512ee3e5e1b6ace3a2899566e3fcdad48",
+      "payload": {
+        "Amount": "-100.00",
+        "Date": "2025-01-03",
+        "Description": "PAYMENT RECEIVED - THANK YOU",
+        "Reference": "AT250030003"
+      },
+      "raw": {
+        "Amount": -100,
+        "Date": "03/01/2025",
+        "Description": "PAYMENT RECEIVED - THANK YOU",
+        "Reference": "AT250030003"
+      }
+    }
+  ],
+  "schema": {
+    "properties": {
+      "Amount": {
+        "format": "decimal",
+        "type": "string"
+      },
+      "Date": {
+        "format": "date",
+        "type": "string"
+      },
+      "Description": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 3,
+          "dominant": "string",
+          "nulls": 0
+        }
+      },
+      "Reference": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 3,
+          "dominant": "string",
+          "nulls": 0
+        }
+      }
+    },
+    "type": "object"
+  },
+  "stats": {
+    "files": {
+      "matched": 1,
+      "read": 1,
+      "skipped": 0,
+      "withRejects": 0
+    },
+    "rows": {
+      "emitted": 3,
+      "empty": 20,
+      "rejected": 0
+    }
+  }
+}

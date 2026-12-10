@@ -1,0 +1,7 @@
+{"format":"portara-ndjson","formatVersion":1,"runId":"extract-run","sourceId":"bank","startedAt":"2026-01-01T00:00:00.000Z","stream":{"name":"statement","supportsIncremental":true},"type":"header"}
+{"row":{"meta":{"batchId":"b0","extractedAt":"2026-01-02T00:00:00.000Z","idempotencyKey":"llm-1","ordinal":0,"runId":"extract-run","sourceId":"bank","streamId":"statement"},"payload":{"amount":"-12.50","id":1,"merchant":"Tesco"}},"type":"row"}
+{"row":{"meta":{"batchId":"b0","extractedAt":"2026-01-02T00:00:00.000Z","idempotencyKey":"llm-2","ordinal":1,"runId":"extract-run","sourceId":"bank","streamId":"statement"},"payload":{"amount":"-89.99","id":2,"merchant":"Ryanair"}},"type":"row"}
+{"row":{"meta":{"batchId":"b0","extractedAt":"2026-01-02T00:00:00.000Z","idempotencyKey":"llm-3","ordinal":2,"runId":"extract-run","sourceId":"bank","streamId":"statement"},"payload":{"amount":"2500.00","id":3,"merchant":"Acme Ltd"}},"type":"row"}
+{"row":{"meta":{"batchId":"b0","extractedAt":"2026-01-02T00:00:00.000Z","idempotencyKey":"llm-4","ordinal":3,"runId":"extract-run","sourceId":"bank","streamId":"statement"},"payload":{"amount":"-7.25","id":4,"merchant":"Tesco"}},"type":"row"}
+{"batchId":"b0","cursor":{"kind":"file-watermark","value":"w1"},"rowCount":4,"seq":0,"streamId":"statement","type":"batch"}
+{"batches":1,"cursor":{"kind":"file-watermark","value":"w1"},"finishedAt":"2026-01-02T00:01:00.000Z","rows":4,"type":"end"}

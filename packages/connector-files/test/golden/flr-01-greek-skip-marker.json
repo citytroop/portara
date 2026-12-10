@@ -1,0 +1,94 @@
+{
+  "cursorFiles": ["f.txt"],
+  "rows": [
+    {
+      "key": "b28b26e9de1b766866ebb0542d9a1c541de6249958e15943097c34b56b787efc",
+      "payload": {
+        "amount": "000001250",
+        "city": "Αθήνα",
+        "id": "0001",
+        "type": "D"
+      },
+      "raw": {
+        "amount": "000001250",
+        "city": "Αθήνα",
+        "id": "0001",
+        "type": "D"
+      }
+    },
+    {
+      "key": "8c6ccdaa47acfc1d7a348a71d2269d32c03ff96723d116fd769315ecbc26a2dc",
+      "payload": {
+        "amount": "000000300",
+        "city": "Patra",
+        "id": "0002",
+        "type": "D"
+      },
+      "raw": {
+        "amount": "000000300",
+        "city": "Patra",
+        "id": "0002",
+        "type": "D"
+      }
+    }
+  ],
+  "schema": {
+    "properties": {
+      "amount": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "string",
+          "nulls": 0
+        }
+      },
+      "city": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "string",
+          "nulls": 0
+        }
+      },
+      "id": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "string",
+          "nulls": 0
+        }
+      },
+      "type": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "string",
+          "nulls": 0
+        }
+      }
+    },
+    "type": "object"
+  },
+  "stats": {
+    "files": {
+      "matched": 1,
+      "read": 1,
+      "skipped": 0,
+      "withRejects": 0
+    },
+    "rows": {
+      "emitted": 2,
+      "empty": 0,
+      "rejected": 0,
+      "skipped": 3
+    }
+  }
+}

@@ -1,0 +1,14 @@
+# A valid `type: fixture-auth` pipeline. With an empty work dir there is no
+# session, so every command that needs one fails closed with instructions; a
+# session file with a past `validUntil` takes the same path as an expired one.
+version: 1
+pipeline: fixture-auth-expired
+plugins: ['@portara-io/plugin-fixture']
+source:
+  id: fx-auth
+  type: fixture-auth
+  streams:
+    - name: customers
+      keyFields: [id]
+      rows:
+        - { id: 1, name: Ada }

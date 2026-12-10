@@ -1,0 +1,11 @@
+order_id,ordered_on,customer,country,quantity,unit_price,status
+1001,2026-03-02,Ada Brook,GB,2,19.90,shipped
+1002,2026-03-02,Ben Okoro,IE,1,249.00,shipped
+1003,2026-03-03,Chloe Marin,FR,3,7.50,shipped
+1004,2026-03-04,Dev Patel,GB,1,54.00,cancelled
+1005,2026-03-05,Elena Rossi,IT,4,12.25,shipped
+1006,2026-03-05,Farid Haddad,DE,two,31.00,shipped
+1007,2026-03-06,Grace Lindqvist,SE,1,89.99,pending
+1008,2026-03-08,Hugo Almeida,PT,6,4.50,shipped
+1009,2026-03-09,Ines Novak,HR,2,15.00,pending
+1010,2026-03-10,Jonas Weber,DE,1,120.00,shipped

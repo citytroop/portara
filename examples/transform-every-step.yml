@@ -1,0 +1,74 @@
+# Every transform step, once, on a CSV export of expenses. The walkthrough with
+# the export, the lookup table, the script and the output of a real run is
+# section 7.14 of docs/guides/overview-and-how-to.md.
+#   portara validate examples/transform-every-step.yml
+#   portara extract examples/transform-every-step.yml --out tx.ndjson
+#   portara transform examples/transform-every-step.yml --in tx.ndjson --out clean.ndjson
+# Columns of expenses/*.csv (comma-separated, header row):
+#   Date (dd/MM/yyyy), Ref (the expense's reference), Amount (Greek format:
+#   1.000,00), Description (free text, may be empty), Note (free text, may be
+#   empty).
+# The lookup file ./tables/categories.csv has the columns description,category
+# and the script ./steps/flag-missing-description.mjs fails a record with no
+# description.
+version: 1
+pipeline: every-step
+source:
+  id: expenses
+  type: csv
+  path: ./expenses/*.csv
+key: { fields: [Ref] } # the reference is the receipt number
+transforms:
+  # 1. map: rename, cast, default, compute. Every entry reads the record as it
+  #    was when the step started, and a renamed source column is removed.
+  - map:
+      reference: { from: Ref, cast: string }
+      bookedOn: { from: Date, cast: date, pattern: dd/MM/yyyy }
+      amount: { from: Amount, cast: decimal, locale: el, scale: 2 }
+      description: { from: Description }
+      note: { from: Note, default: '' }
+      isRefund: { expression: "Note|lower|contains('refund')" }
+  # 2. filter: keep the records for which the expression is true; the rest are
+  #    dropped and counted, not failed.
+  - filter: 'number(amount) != 0'
+  # 3. derive: add computed fields; siblings read the record before the step.
+  - derive:
+      isDebit: 'number(amount) < 0'
+      absAmount: 'abs(number(amount))'
+      descriptionKey: 'description|trim|upper'
+  # 4. lookup from a CSV file: exact match on the normalised description; a miss
+  #    leaves the record as it is, so the rules below can decide.
+  - lookup:
+      field: descriptionKey
+      into: category
+      file: ./tables/categories.csv
+      columns: { key: description, value: category }
+      onMiss: keep
+  # 5. rules: first match wins. The first rule protects what the table set; the
+  #    last one catches everything else.
+  - rules:
+      - when: 'category != null'
+        set: { source: table }
+      - when: "description|lower|contains('uber')"
+        set: { category: transport, source: rule }
+      - when: "description|lower|contains('casino')"
+        set: { category: gambling, source: rule }
+      - when: 'number(amount) > 0'
+        set: { category: income, source: rule }
+      - when: 'true'
+        set: { category: other, source: rule }
+  # 6. lookup from an inline table: a category with no budget line fails the
+  #    record into the failed file (gambling, on purpose).
+  - lookup:
+      field: category
+      into: budgetLine
+      table:
+        groceries: Living
+        transport: Living
+        subscriptions: Leisure
+        income: Income
+        other: Unbudgeted
+      onMiss: fail
+  # 7. script: your own JavaScript for what the steps above cannot say.
+  - script: ./steps/flag-missing-description.mjs
+exceptions: { maxRowErrors: 50 }

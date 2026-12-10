@@ -1,0 +1,40 @@
+# Four scripted steps on a CSV export of orders, one per use case in
+# "Scripting a transform step" (section 7.15 of docs/guides/overview-and-how-to.md).
+# The scripts themselves are in examples/steps/; copy them, this recipe and the
+# customers snapshot (tables/customers.tsv) into one folder, then:
+#   portara extract transform-scripted.yml --out tx.ndjson
+#   portara transform transform-scripted.yml --in tx.ndjson --out clean.ndjson
+# Columns of orders/*.csv (comma-separated, header row):
+#   Date (dd/MM/yyyy), Ref (the order's reference), Amount and Total (Greek
+#   format: 1.000,00; Total is the running total after the line), Currency,
+#   Customer (the customer's name), Details (slash-separated parts).
+# Order matters: the running total is checked before any step that can fail a
+# record, or a removed record would look like a broken chain.
+version: 1
+pipeline: scripted
+source:
+  id: orders
+  type: csv
+  path: ./orders/*.csv
+key: { fields: [Ref] }
+transforms:
+  - map:
+      reference: { from: Ref, cast: string }
+      amount: { from: Amount, cast: decimal, locale: el, scale: 2 }
+      runningTotal: { from: Total, cast: decimal, locale: el, scale: 2 }
+      currency: { from: Currency }
+      details: { from: Details }
+      customerName: { from: Customer }
+  - derive:
+      customer: '{ name: customerName }'
+  - rules:
+      - when: "customerName|lower|contains('bakery')"
+        set: { category: food }
+  # 1. Drop a record the batch already holds (the repeated reference).
+  - script: ./steps/drop-repeats.mjs
+  # 2. Compare each record with its neighbours: total before + amount = total.
+  - script: ./steps/check-running-total.mjs
+  # 3. Check the customer against a snapshot of another table, and fill from it.
+  - script: ./steps/match-customer.mjs
+  # 4. Take apart the packed Details field; an unknown part fails the record.
+  - script: ./steps/parse-shipping-details.mjs

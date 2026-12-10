@@ -1,0 +1,69 @@
+{
+  "name": "@portara-io/cli",
+  "version": "0.0.0",
+  "description": "The `portara` command line \u2014 validate, extract, run, and operate migrations and syncs",
+  "keywords": [
+    "portara",
+    "etl",
+    "data-migration",
+    "data-sync",
+    "cli",
+    "pipeline",
+    "yaml",
+    "ndjson"
+  ],
+  "homepage": "https://github.com/citytroop/portara#readme",
+  "bugs": {
+    "url": "https://github.com/citytroop/portara/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/citytroop/portara.git",
+    "directory": "apps/cli"
+  },
+  "license": "Apache-2.0",
+  "author": "Dimitris Magdalinos",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "bin": {
+    "portara": "./dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "portara": "node dist/bin.js"
+  },
+  "dependencies": {
+    "@portara-io/config-build": "workspace:*",
+    "@portara-io/connector-files": "workspace:*",
+    "@portara-io/connector-rest": "workspace:*",
+    "@portara-io/connector-sql": "workspace:*",
+    "@portara-io/core": "workspace:*",
+    "@portara-io/llm": "workspace:*",
+    "@portara-io/load": "workspace:*",
+    "@portara-io/state-sqlite": "workspace:*",
+    "@portara-io/transform": "workspace:*",
+    "commander": "^15.0.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@portara-io/plugin-fixture": "workspace:*",
+    "@portara-io/testkit": "workspace:*",
+    "@types/node": "^22.19.15",
+    "tsdown": "^0.23.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.1"
+  }
+}

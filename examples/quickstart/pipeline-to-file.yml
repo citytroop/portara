@@ -1,0 +1,33 @@
+# Quickstart: a CSV of orders, cleaned, then written to a CSV file (no database needed).
+# Run from the repository root (the README has the full walkthrough):
+#   node apps/cli/dist/bin.js extract   examples/quickstart/pipeline-to-file.yml --out out/quickstart/orders.ndjson
+#   node apps/cli/dist/bin.js transform examples/quickstart/pipeline-to-file.yml --in out/quickstart/orders.ndjson --out out/quickstart/clean.ndjson
+#   node apps/cli/dist/bin.js load      examples/quickstart/pipeline-to-file.yml --in out/quickstart/clean.ndjson
+version: 1
+pipeline: quickstart-orders
+source:
+  id: shop-export
+  type: csv
+  path: ./examples/quickstart/orders.csv
+# The order number identifies a row, so a rerun updates it instead of adding it again.
+key: { fields: [order_id] }
+transforms:
+  # Drop cancelled orders. Dropped rows are counted, not failed.
+  - filter: "status != 'cancelled'"
+  # Turn text into typed values. Order 1006 has quantity "two": that row fails the
+  # cast and goes to the failed file; the other rows carry on.
+  - map:
+      order_id: { cast: integer }
+      ordered_on: { cast: date, pattern: yyyy-MM-dd }
+      quantity: { cast: integer }
+      unit_price: { cast: decimal, scale: 2 }
+  # Add a computed column.
+  - derive:
+      total: 'quantity * number(unit_price)'
+# A file target. merge is an upsert (insert or update) on the row key, so loading
+# the same file twice does not duplicate rows. Other file types: ndjson, json.
+target:
+  id: clean-orders
+  type: csv
+  path: ./out/quickstart/orders-clean.csv
+  write: { mode: merge }

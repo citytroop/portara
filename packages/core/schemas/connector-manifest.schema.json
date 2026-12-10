@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://portara.dev/schemas/v1/connector-manifest.schema.json",
+  "title": "ConnectorManifest",
+  "description": "Static, machine-readable description of an engine: the JSON Schema of its YAML block, capability flags, strategy catalogs and examples. Single source of truth for `portara validate`, the config-build interview and generated docs.",
+  "type": "object",
+  "required": [
+    "manifestVersion",
+    "id",
+    "kind",
+    "displayName",
+    "version",
+    "configSchema",
+    "capabilities",
+    "examples"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "manifestVersion": { "const": 1 },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The `type:` value users write in YAML, e.g. csv, rest, or a plugin's own id."
+    },
+    "kind": { "type": "string", "enum": ["source", "destination"] },
+    "displayName": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "interface": {
+      "type": "string",
+      "enum": ["file", "api", "database"],
+      "description": "The kind of source the engine reads; drives the opening question of `portara draft`."
+    },
+    "domain": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "A specific function the engine serves, e.g. ledger. Absent for a generic engine."
+    },
+    "configSchema": { "$ref": "#/$defs/jsonSchema" },
+    "capabilities": {
+      "type": "object",
+      "required": ["incremental", "cursorKinds", "declaredSchema"],
+      "additionalProperties": false,
+      "properties": {
+        "incremental": { "type": "boolean" },
+        "cursorKinds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "https://portara.dev/schemas/v1/cursor.schema.json#/$defs/kind" }
+        },
+        "declaredSchema": { "type": "boolean" },
+        "rawResponseCache": { "type": "boolean" },
+        "merge": { "type": "boolean" },
+        "writeModes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "enum": ["append", "merge", "replace"] }
+        },
+        "managedDdl": { "type": "boolean" },
+        "checksum": { "type": "boolean" }
+      }
+    },
+    "strategies": {
+      "type": "object",
+      "description": "Strategy catalogs keyed by category, e.g. auth, pagination.",
+      "propertyNames": { "pattern": "^[a-z][a-zA-Z0-9]*$" },
+      "additionalProperties": {
+        "type": "array",
+        "items": { "$ref": "#/$defs/strategy" }
+      }
+    },
+    "examples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "config"],
+        "additionalProperties": false,
+        "properties": {
+          "title": { "type": "string", "minLength": 1 },
+          "config": { "type": "object" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "jsonSchema": {
+      "type": "object",
+      "description": "A JSON Schema draft 2020-12 document."
+    },
+    "strategy": {
+      "type": "object",
+      "required": ["id", "description", "paramsSchema"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "description": { "type": "string", "minLength": 1 },
+        "paramsSchema": { "$ref": "#/$defs/jsonSchema" }
+      }
+    }
+  }
+}

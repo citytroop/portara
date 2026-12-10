@@ -1,0 +1,25 @@
+version: 1
+pipeline: test-all-valid
+source:
+  id: test-source
+  type: csv
+  path: ./test.csv
+  options: { delimiter: ',' }
+transforms:
+  - map:
+      amount: { cast: decimal }
+  - filter: "amount != '0'"
+  - derive:
+      isDebit: 'number(amount) < 0'
+  - lookup:
+      field: status
+      table: { A: Active, B: Blocked }
+  - rules:
+      - when: "status == 'Active'"
+        set: { verified: true }
+  - script: ./steps/cleanup.mjs
+target:
+  id: test-target
+  type: postgres
+  connection: ${env.PG_URL}
+  table: test

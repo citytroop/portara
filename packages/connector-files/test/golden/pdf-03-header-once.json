@@ -1,0 +1,84 @@
+{
+  "cursorFiles": ["f.pdf"],
+  "rows": [
+    {
+      "key": "ec231cade3bb756e5da502865304be99222416c1645f9fd1f611d5d31ebee37b",
+      "payload": {
+        "Amount": "12.30",
+        "Date": "2026-02-01",
+        "Description": "SHOP ONE LONDON GB"
+      },
+      "raw": {
+        "Amount": "12.30",
+        "Date": "01/02/2026",
+        "Description": "SHOP ONE LONDON GB"
+      }
+    },
+    {
+      "key": "7e9d81c531c6447a47693ab2028c89e88e37ee2116b492a7c4f9c3e6d4161c7a",
+      "payload": {
+        "Amount": "-3.50",
+        "Date": "2026-02-02",
+        "Description": "CAFE TWO"
+      },
+      "raw": {
+        "Amount": "-3.50",
+        "Date": "02/02/2026",
+        "Description": "CAFE TWO"
+      }
+    },
+    {
+      "key": "21ac926a5583013832497cd9799033ffaaec3d80b4c0286218aa8765d2cbcdd9",
+      "payload": {
+        "Amount": "7.00",
+        "Date": "2026-02-03",
+        "Description": "SHOP THREE"
+      },
+      "raw": {
+        "Amount": "7.00",
+        "Date": "03/02/2026",
+        "Description": "SHOP THREE"
+      }
+    }
+  ],
+  "schema": {
+    "properties": {
+      "Amount": {
+        "format": "decimal",
+        "type": "string"
+      },
+      "Date": {
+        "format": "date",
+        "type": "string"
+      },
+      "Description": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 3,
+          "dominant": "string",
+          "nulls": 0
+        }
+      }
+    },
+    "type": "object"
+  },
+  "stats": {
+    "files": {
+      "matched": 1,
+      "read": 1,
+      "skipped": 0,
+      "withRejects": 0
+    },
+    "pages": {
+      "read": 2,
+      "withoutHeader": 0
+    },
+    "rows": {
+      "emitted": 3,
+      "empty": 0,
+      "rejected": 0
+    }
+  }
+}

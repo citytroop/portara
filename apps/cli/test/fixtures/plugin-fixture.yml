@@ -1,0 +1,16 @@
+version: 1
+pipeline: plugin-fixture
+plugins: ['@portara-io/plugin-fixture']
+source:
+  id: fx
+  type: fixture
+  streams:
+    - name: customers
+      keyFields: [id]
+      rows:
+        - { id: 1, name: Ada }
+        - { id: 2, name: Grace }
+        - { id: 3, name: Linus }
+target:
+  id: mem
+  type: memory

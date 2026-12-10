@@ -1,0 +1,24 @@
+# A pipeline whose engines come from a package, not from the tool: `plugins:` names
+# @portara-io/plugin-fixture (a private test package in this repository), which adds the
+# `fixture` source and the `memory` destination. Nothing is fetched; the package must
+# be installed where the command runs (here, the repository's node_modules).
+# Validate:  portara validate examples/plugin-fixture.yml
+# Extract:   portara extract examples/plugin-fixture.yml --out rows.ndjson
+# Load:      portara load examples/plugin-fixture.yml --in rows.ndjson
+# A local folder works too, relative to this file: plugins: ['./my-connector']
+version: 1
+pipeline: plugin-fixture
+plugins: ['@portara-io/plugin-fixture']
+source:
+  id: fx
+  type: fixture
+  streams:
+    - name: customers
+      keyFields: [id]
+      rows:
+        - { id: 1, name: Ada }
+        - { id: 2, name: Grace }
+        - { id: 3, name: Linus }
+target:
+  id: mem
+  type: memory

@@ -1,0 +1,125 @@
+{
+  "cursorFiles": ["f.xml"],
+  "rows": [
+    {
+      "key": "3501f9d9beca35064a6a487fe0fdc68137fab34a6bfc0b97abd3551f8d3733e8",
+      "payload": {
+        "@id": "7",
+        "Customer.Name": "Ada",
+        "Date": "2026-02-01",
+        "Lines.Line": [
+          {
+            "@no": "1",
+            "Sku": "A"
+          },
+          {
+            "@no": "2",
+            "Sku": "B"
+          }
+        ],
+        "Total": "12.30",
+        "Total.@Ccy": "EUR"
+      },
+      "raw": {
+        "@id": "7",
+        "Customer.Name": "Ada",
+        "Date": "2026-02-01",
+        "Lines.Line": [
+          {
+            "@no": "1",
+            "Sku": "A"
+          },
+          {
+            "@no": "2",
+            "Sku": "B"
+          }
+        ],
+        "Total": "12.30",
+        "Total.@Ccy": "EUR"
+      }
+    },
+    {
+      "key": "e5d8a5917561cb634d8db64f436e9aca272e5c8b945104360c865098525a7f73",
+      "payload": {
+        "@id": "8",
+        "Customer.Name": "Grace",
+        "Date": "2026-02-02",
+        "Total": "3.00",
+        "Total.@Ccy": "EUR"
+      },
+      "raw": {
+        "@id": "8",
+        "Customer.Name": "Grace",
+        "Date": "2026-02-02",
+        "Total": "3.00",
+        "Total.@Ccy": "EUR"
+      }
+    }
+  ],
+  "schema": {
+    "properties": {
+      "@id": {
+        "type": "integer",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "integer",
+          "nulls": 0
+        }
+      },
+      "Customer.Name": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "string",
+          "nulls": 0
+        }
+      },
+      "Date": {
+        "format": "date",
+        "type": "string"
+      },
+      "Lines.Line": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 1,
+          "dominant": "string",
+          "nulls": 0
+        }
+      },
+      "Total": {
+        "format": "decimal",
+        "type": "string"
+      },
+      "Total.@Ccy": {
+        "type": "string",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 2,
+          "dominant": "string",
+          "nulls": 0
+        }
+      }
+    },
+    "type": "object"
+  },
+  "stats": {
+    "files": {
+      "matched": 1,
+      "read": 1,
+      "skipped": 0,
+      "withRejects": 0
+    },
+    "rows": {
+      "emitted": 2,
+      "empty": 0,
+      "rejected": 0
+    }
+  }
+}

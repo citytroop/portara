@@ -1,0 +1,11 @@
+# A postgres source block the manifest schema accepts but the engine refuses at
+# create: the table's qualifier names a schema other than `schema:`. No socket is
+# opened (pools connect lazily), so no database is needed.
+version: 1
+pipeline: crm-schema-clash
+source:
+  id: crm
+  type: postgres
+  connection: postgres://u:p@127.0.0.1:1/crm
+  schema: app
+  table: other.customers

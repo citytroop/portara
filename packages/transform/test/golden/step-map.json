@@ -1,0 +1,217 @@
+{
+  "batches": [
+    {
+      "batchId": "b0",
+      "cursor": {
+        "kind": "file-watermark",
+        "value": "w1"
+      },
+      "rowCount": 4,
+      "seq": 0,
+      "streamId": "statement",
+      "type": "batch"
+    },
+    {
+      "batchId": "b1",
+      "cursor": {
+        "kind": "file-watermark",
+        "value": "w2"
+      },
+      "rowCount": 3,
+      "seq": 1,
+      "streamId": "statement",
+      "type": "batch"
+    }
+  ],
+  "end": {
+    "batches": 2,
+    "cursor": {
+      "kind": "file-watermark",
+      "value": "w2"
+    },
+    "finishedAt": "2026-01-02T00:01:00.000Z",
+    "rows": 7,
+    "type": "end"
+  },
+  "failedBatches": [
+    {
+      "batchId": "b0",
+      "cursor": {
+        "kind": "file-watermark",
+        "value": "w1"
+      },
+      "rowCount": 0,
+      "seq": 0,
+      "streamId": "statement",
+      "type": "batch"
+    },
+    {
+      "batchId": "b1",
+      "cursor": {
+        "kind": "file-watermark",
+        "value": "w2"
+      },
+      "failed": 1,
+      "rowCount": 0,
+      "seq": 1,
+      "streamId": "statement",
+      "type": "batch"
+    }
+  ],
+  "failedEnd": {
+    "batches": 2,
+    "cursor": {
+      "kind": "file-watermark",
+      "value": "w2"
+    },
+    "failed": 1,
+    "finishedAt": "2026-01-02T00:01:00.000Z",
+    "rows": 0,
+    "type": "end"
+  },
+  "failures": [
+    {
+      "errorClass": "terminal",
+      "message": "cast failed: amount is not a decimal",
+      "row": {
+        "meta": {
+          "batchId": "b1",
+          "extractedAt": "2026-01-02T00:00:00.000Z",
+          "idempotencyKey": "golden-6",
+          "ordinal": 6,
+          "runId": "extract-run",
+          "sourceId": "bank",
+          "streamId": "statement"
+        },
+        "payload": {
+          "Amount": "n/a",
+          "Amount GBP": "n/a",
+          "Date": "31/02/2026",
+          "Merchant": "Poison Row"
+        }
+      },
+      "stepId": "0:map"
+    }
+  ],
+  "rows": [
+    {
+      "meta": {
+        "batchId": "b0",
+        "extractedAt": "2026-01-02T00:00:00.000Z",
+        "idempotencyKey": "golden-0",
+        "ordinal": 0,
+        "runId": "extract-run",
+        "sourceId": "bank",
+        "streamId": "statement"
+      },
+      "payload": {
+        "amount": "1234.50",
+        "amountGbp": "1100.00",
+        "bookedAt": "2026-01-05",
+        "merchant": "TESCO STORES 3412"
+      }
+    },
+    {
+      "meta": {
+        "batchId": "b0",
+        "extractedAt": "2026-01-02T00:00:00.000Z",
+        "idempotencyKey": "golden-1",
+        "ordinal": 1,
+        "runId": "extract-run",
+        "sourceId": "bank",
+        "streamId": "statement"
+      },
+      "payload": {
+        "amount": "-45.90",
+        "amountGbp": "-40.10",
+        "bookedAt": "2026-01-06",
+        "merchant": "Shell Fuel"
+      }
+    },
+    {
+      "meta": {
+        "batchId": "b0",
+        "extractedAt": "2026-01-02T00:00:00.000Z",
+        "idempotencyKey": "golden-2",
+        "ordinal": 2,
+        "runId": "extract-run",
+        "sourceId": "bank",
+        "streamId": "statement"
+      },
+      "payload": {
+        "amount": "0.00",
+        "amountGbp": "0.00",
+        "bookedAt": "2026-01-07",
+        "merchant": "Refund Pending"
+      }
+    },
+    {
+      "meta": {
+        "batchId": "b0",
+        "extractedAt": "2026-01-02T00:00:00.000Z",
+        "idempotencyKey": "golden-3",
+        "ordinal": 3,
+        "runId": "extract-run",
+        "sourceId": "bank",
+        "streamId": "statement"
+      },
+      "payload": {
+        "amount": "12.00",
+        "amountGbp": "10.50",
+        "bookedAt": "2026-01-08",
+        "merchant": "UNKNOWN"
+      }
+    },
+    {
+      "meta": {
+        "batchId": "b1",
+        "extractedAt": "2026-01-02T00:00:00.000Z",
+        "idempotencyKey": "golden-4",
+        "ordinal": 4,
+        "runId": "extract-run",
+        "sourceId": "bank",
+        "streamId": "statement"
+      },
+      "payload": {
+        "amount": "-3.20",
+        "amountGbp": "-2.80",
+        "bookedAt": "2026-01-09",
+        "merchant": "tesco express"
+      }
+    },
+    {
+      "meta": {
+        "batchId": "b1",
+        "extractedAt": "2026-01-02T00:00:00.000Z",
+        "idempotencyKey": "golden-5",
+        "ordinal": 5,
+        "runId": "extract-run",
+        "sourceId": "bank",
+        "streamId": "statement"
+      },
+      "payload": {
+        "amount": "2000.00",
+        "amountGbp": "1750.00",
+        "bookedAt": "2026-01-10",
+        "merchant": "Unknown Vendor"
+      }
+    },
+    {
+      "meta": {
+        "batchId": "b1",
+        "extractedAt": "2026-01-02T00:00:00.000Z",
+        "idempotencyKey": "golden-7",
+        "ordinal": 7,
+        "runId": "extract-run",
+        "sourceId": "bank",
+        "streamId": "statement"
+      },
+      "payload": {
+        "amount": "-3.20",
+        "amountGbp": "-2.80",
+        "bookedAt": "2026-01-12",
+        "merchant": "tesco express"
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+version: 1
+pipeline: plugin-fixture-auth
+plugins: ['@portara-io/plugin-fixture']
+source:
+  id: fx-auth
+  type: fixture-auth
+  streams:
+    - name: customers
+      keyFields: [id]
+      rows:
+        - { id: 1, name: Ada }

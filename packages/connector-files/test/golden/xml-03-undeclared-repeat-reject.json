@@ -1,0 +1,42 @@
+{
+  "cursorFiles": [],
+  "rows": [
+    {
+      "key": "0d700a3c7ff3de72788451b2149490a882d05cb5ab142c9063645ceb871666b9",
+      "payload": {
+        "Id": "1"
+      },
+      "raw": {
+        "Id": "1"
+      }
+    }
+  ],
+  "schema": {
+    "properties": {
+      "Id": {
+        "type": "integer",
+        "x-portara": {
+          "ambiguous": false,
+          "confidence": 1,
+          "count": 1,
+          "dominant": "integer",
+          "nulls": 0
+        }
+      }
+    },
+    "type": "object"
+  },
+  "stats": {
+    "files": {
+      "matched": 1,
+      "read": 1,
+      "skipped": 0,
+      "withRejects": 1
+    },
+    "rows": {
+      "emitted": 1,
+      "empty": 0,
+      "rejected": 1
+    }
+  }
+}

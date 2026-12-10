@@ -1,0 +1,54 @@
+# Extract an orders CSV, then clean it with `portara transform`:
+#   portara extract examples/transform-orders.yml --out orders.ndjson
+#   portara transform examples/transform-orders.yml --in orders.ndjson --out clean.ndjson
+# Columns of orders/*.csv (comma-separated, header row):
+#   Date (yyyy-MM-dd), OrderNo (the order number, numeric), Total (decimal, '.' separator),
+#   Product (free text).
+# A Product containing "piano" is categorised 'instruments', which has no warehouse:
+# the lookup fails that row into clean.failed.ndjson instead of halting the run.
+version: 1
+pipeline: transform-orders
+source:
+  id: shop-orders
+  type: csv
+  path: ./orders/*.csv
+  options:
+    header: { required: [OrderNo, Total] }
+  fields:
+    Date: { type: date, pattern: yyyy-MM-dd }
+  fieldMap:
+    orderDate: Date
+    orderNo: OrderNo
+    total: Total # left as text here; the transform casts and rounds it
+    product: Product
+# The order number identifies a row, so a rerun updates it instead of adding it again.
+key: { fields: [orderNo] }
+transforms:
+  # Order number to a string; total to a decimal with exactly two places.
+  - map:
+      orderNo: { cast: string }
+      total: { cast: decimal, scale: 2 }
+  # First match wins; the last rule catches everything else.
+  - rules:
+      - when: "product|lower|contains('novel')"
+        set: { category: books }
+      - when: "product|lower|contains('notebook')"
+        set: { category: stationery }
+      - when: "product|lower|contains('piano')"
+        set: { category: instruments }
+      - when: "product|lower|contains('puzzle')"
+        set: { category: toys }
+      - when: 'true'
+        set: { category: other }
+  # category -> warehouse, from an inline table. A category with no warehouse
+  # (instruments) is a terminal failure for that row, not a silent pass-through.
+  - lookup:
+      field: category
+      into: warehouse
+      table:
+        books: North
+        stationery: North
+        toys: South
+        other: Unassigned
+      onMiss: fail
+exceptions: { maxRowErrors: 50 }

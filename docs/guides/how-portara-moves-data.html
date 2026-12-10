@@ -1,0 +1,1207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>How Portara Moves Data</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    />
+    <style>
+      :root {
+        --bg: #f4f5f3;
+        --surface: #ffffff;
+        --ink: #1c222b;
+        --ink-soft: #4d5663;
+        --line: #c9cfd6;
+        --accent: #1f5f8b;
+        --accent-soft: #dce9f3;
+        --key: #b07f1f;
+        --key-soft: #f4e7c8;
+        --danger: #a4423a;
+        --danger-soft: #f5dcd8;
+        --ok: #2f7a4a;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --bg: #141920;
+          --surface: #1c232c;
+          --ink: #e7eaee;
+          --ink-soft: #a9b2bd;
+          --line: #3a444f;
+          --accent: #78b6e4;
+          --accent-soft: #223a4d;
+          --key: #dba846;
+          --key-soft: #3d3117;
+          --danger: #e08a82;
+          --danger-soft: #45272a;
+          --ok: #7cc79a;
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme='dark'] {
+        --bg: #141920;
+        --surface: #1c232c;
+        --ink: #e7eaee;
+        --ink-soft: #a9b2bd;
+        --line: #3a444f;
+        --accent: #78b6e4;
+        --accent-soft: #223a4d;
+        --key: #dba846;
+        --key-soft: #3d3117;
+        --danger: #e08a82;
+        --danger-soft: #45272a;
+        --ok: #7cc79a;
+        color-scheme: dark;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+        font-size: 17px;
+        line-height: 1.55;
+        padding-inline: 20px;
+        padding-block: 32px 64px;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+        font-weight: 700;
+        line-height: 1.15;
+        text-wrap: balance;
+        margin: 0;
+      }
+      h1 {
+        font-size: 2.6rem;
+        font-variation-settings: 'opsz' 144;
+        letter-spacing: -0.01em;
+      }
+      h2 {
+        font-size: 1.7rem;
+        margin-top: 3.2rem;
+      }
+      h3 {
+        font-size: 1.15rem;
+        margin-top: 1.6rem;
+      }
+      p {
+        margin: 0.9rem 0;
+        max-width: 66ch;
+      }
+      .lede {
+        font-size: 1.2rem;
+        color: var(--ink-soft);
+        max-width: 60ch;
+      }
+      .eyebrow {
+        font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+        font-size: 0.72rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin: 0 0 0.4rem;
+      }
+      header {
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--line);
+      }
+      header .meta {
+        color: var(--ink-soft);
+        font-size: 0.95rem;
+        margin-top: 1rem;
+      }
+      code {
+        font-family: 'IBM Plex Mono', ui-monospace, monospace;
+        font-size: 0.85em;
+        color: var(--accent);
+      }
+
+      figure {
+        margin: 1.6rem 0;
+        padding: 18px 18px 12px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        overflow-x: auto;
+      }
+      figure svg {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        min-width: 520px;
+        color: var(--ink);
+      }
+      figcaption {
+        font-size: 0.92rem;
+        color: var(--ink-soft);
+        margin-top: 10px;
+        max-width: 70ch;
+      }
+      figcaption b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      svg text {
+        font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+        font-size: 11.5px;
+        fill: currentColor;
+      }
+      svg .lbl {
+        font-size: 10.5px;
+        fill: var(--ink-soft);
+      }
+      svg .cap {
+        font-size: 12.5px;
+        font-weight: 500;
+      }
+      svg .box {
+        fill: var(--surface);
+        stroke: currentColor;
+        stroke-width: 1.2;
+      }
+      svg .acc {
+        stroke: var(--accent);
+        fill: var(--accent-soft);
+      }
+      svg .acct {
+        fill: var(--accent);
+      }
+      svg .keybox {
+        stroke: var(--key);
+        fill: var(--key-soft);
+      }
+      svg .keyt {
+        fill: var(--key);
+        font-weight: 500;
+      }
+      svg .bad {
+        stroke: var(--danger);
+        fill: var(--danger-soft);
+      }
+      svg .badt {
+        fill: var(--danger);
+      }
+      svg .okt {
+        fill: var(--ok);
+      }
+      svg .wire {
+        stroke: currentColor;
+        stroke-width: 1.2;
+        fill: none;
+      }
+      svg .wire-acc {
+        stroke: var(--accent);
+        stroke-width: 1.6;
+        fill: none;
+      }
+      svg .wire-key {
+        stroke: var(--key);
+        stroke-width: 1.6;
+        fill: none;
+      }
+      svg .wire-bad {
+        stroke: var(--danger);
+        stroke-width: 1.4;
+        fill: none;
+      }
+      svg .dash {
+        stroke-dasharray: 5 4;
+      }
+      svg .faint {
+        stroke: var(--line);
+      }
+
+      .terms {
+        display: grid;
+        grid-template-columns: minmax(150px, 1fr) 2fr;
+        gap: 0.35rem 1.2rem;
+        margin: 1rem 0;
+      }
+      .terms dt {
+        font-weight: 600;
+      }
+      .terms dd {
+        margin: 0;
+        color: var(--ink-soft);
+      }
+      @media (max-width: 480px) {
+        .terms {
+          grid-template-columns: 1fr;
+        }
+        .terms dd {
+          margin-bottom: 0.5rem;
+        }
+      }
+
+      ol.steps {
+        padding-left: 1.2rem;
+        max-width: 66ch;
+      }
+      ol.steps li {
+        margin: 0.5rem 0;
+      }
+      ol.steps li b {
+        font-weight: 600;
+      }
+      ul.plain {
+        padding-left: 1.2rem;
+        max-width: 66ch;
+      }
+      ul.plain li {
+        margin: 0.35rem 0;
+      }
+
+      .note {
+        border-left: 3px solid var(--key);
+        background: var(--key-soft);
+        padding: 10px 16px;
+        margin: 1.4rem 0;
+        border-radius: 0 4px 4px 0;
+        max-width: 66ch;
+      }
+      .note p {
+        margin: 0.3rem 0;
+      }
+      .planned {
+        border-left: 3px solid var(--line);
+        background: var(--surface);
+        padding: 10px 16px;
+        margin: 1.4rem 0;
+        border-radius: 0 4px 4px 0;
+        max-width: 66ch;
+        color: var(--ink-soft);
+      }
+      .planned p {
+        margin: 0.3rem 0;
+      }
+
+      table.status {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 1rem 0;
+        font-size: 0.95rem;
+      }
+      table.status th,
+      table.status td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      table.status th {
+        font-family: 'IBM Plex Mono', ui-monospace, monospace;
+        font-size: 0.72rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        font-weight: 500;
+      }
+      table.status td:first-child {
+        white-space: nowrap;
+        font-weight: 600;
+      }
+      .done {
+        color: var(--ok);
+        font-weight: 600;
+      }
+      .todo {
+        color: var(--ink-soft);
+      }
+      .tablewrap {
+        overflow-x: auto;
+      }
+      footer {
+        margin-top: 3rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--line);
+        color: var(--ink-soft);
+        font-size: 0.9rem;
+      }
+      a {
+        color: var(--accent);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">Plain-language guide</p>
+        <h1>How Portara Moves Data</h1>
+        <p class="lede">
+          Portara is a machine for moving records — orders, customer lists, expense exports — from
+          wherever they are into a database or file you control, without ever losing a record or
+          creating a duplicate. This page explains <b>what</b> it does, <b>how</b> it does it, and
+          <b>when</b> each part happens.
+        </p>
+        <p class="meta">
+          Named after the marble gate of Naxos: everything passes through one gate, and the gate
+          keeps a record of every passage. First written September 2026 after the foundations (M0);
+          updated December 2026, with the three commands, the database reader, the optional AI step
+          and plugins all in place.
+        </p>
+      </header>
+
+      <h2>What it does, in one picture</h2>
+      <p>
+        Think of a very careful clerk with three desks. At the first desk every record that arrives
+        is stamped with a <b>receipt number</b> calculated from the record itself, so the same
+        record always gets the same number. The clerk also keeps a <b>bookmark</b> showing how far
+        they have read. At the second desk the records are cleaned up. At the third they are
+        recorded in your database. Between desks the records travel in plain text files you can open
+        and read.
+      </p>
+
+      <figure>
+        <svg
+          viewBox="0 0 760 290"
+          role="img"
+          aria-label="A record travels from a source through the reader, which stamps a receipt number and keeps a bookmark, into a ledger file; then through the cleaner into a clean file; then through the recorder into your database or file. The cleaner and recorder each set aside problem rows into a failed file."
+        >
+          <defs>
+            <marker
+              id="arr"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="8"
+              markerHeight="8"
+              orient="auto-start-reverse"
+            >
+              <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+            </marker>
+            <marker
+              id="arrA"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="8"
+              markerHeight="8"
+              orient="auto-start-reverse"
+            >
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)" />
+            </marker>
+            <marker
+              id="arrB"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="8"
+              markerHeight="8"
+              orient="auto-start-reverse"
+            >
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--danger)" />
+            </marker>
+          </defs>
+          <!-- Source -->
+          <rect class="box" x="16" y="70" width="96" height="64" rx="4" />
+          <text class="cap" x="64" y="96" text-anchor="middle">Source</text>
+          <text class="lbl" x="64" y="113" text-anchor="middle">API · file · DB</text>
+          <!-- Reader -->
+          <rect class="box acc" x="146" y="44" width="150" height="116" rx="4" />
+          <text class="cap acct" x="221" y="66" text-anchor="middle">1 · Reader</text>
+          <text class="lbl" x="221" y="80" text-anchor="middle">portara extract</text>
+          <rect class="keybox" x="158" y="90" width="126" height="24" rx="3" />
+          <text class="keyt" x="221" y="106" text-anchor="middle">stamps receipt no.</text>
+          <rect class="box" x="158" y="122" width="126" height="24" rx="3" />
+          <text x="221" y="138" text-anchor="middle">keeps a bookmark</text>
+          <!-- ledger -->
+          <rect class="box" x="330" y="76" width="82" height="52" rx="4" />
+          <text class="cap" x="371" y="98" text-anchor="middle">Ledger</text>
+          <text class="lbl" x="371" y="114" text-anchor="middle">tx.ndjson</text>
+          <!-- Cleaner -->
+          <rect class="box acc" x="446" y="70" width="110" height="64" rx="4" />
+          <text class="cap acct" x="501" y="96" text-anchor="middle">2 · Cleaner</text>
+          <text class="lbl" x="501" y="113" text-anchor="middle">portara transform</text>
+          <!-- clean file -->
+          <rect class="box" x="590" y="76" width="74" height="52" rx="4" />
+          <text class="cap" x="627" y="98" text-anchor="middle">Clean</text>
+          <text class="lbl" x="627" y="114" text-anchor="middle">clean.ndjson</text>
+          <!-- Recorder (second row) -->
+          <rect class="box acc" x="446" y="196" width="110" height="64" rx="4" />
+          <text class="cap acct" x="501" y="222" text-anchor="middle">3 · Recorder</text>
+          <text class="lbl" x="501" y="239" text-anchor="middle">portara load</text>
+          <rect class="box" x="590" y="202" width="150" height="52" rx="4" />
+          <text class="cap" x="665" y="224" text-anchor="middle">Your DB or file</text>
+          <text class="lbl" x="665" y="240" text-anchor="middle">Postgres · MySQL · CSV</text>
+          <!-- arrows -->
+          <line class="wire" x1="112" y1="102" x2="144" y2="102" marker-end="url(#arr)" />
+          <line class="wire" x1="296" y1="102" x2="328" y2="102" marker-end="url(#arr)" />
+          <line class="wire" x1="412" y1="102" x2="444" y2="102" marker-end="url(#arr)" />
+          <line class="wire" x1="556" y1="102" x2="588" y2="102" marker-end="url(#arr)" />
+          <path class="wire" d="M627,128 L627,170 L501,170 L501,194" marker-end="url(#arr)" />
+          <line class="wire" x1="556" y1="228" x2="588" y2="228" marker-end="url(#arr)" />
+          <text class="lbl" x="605" y="183" text-anchor="middle">merge on receipt no.</text>
+          <!-- failed files -->
+          <path class="wire-bad" d="M501,134 L501,150 L420,150 L420,176" marker-end="url(#arrB)" />
+          <rect class="box bad" x="372" y="178" width="96" height="40" rx="4" />
+          <text class="badt" x="420" y="195" text-anchor="middle">failed file</text>
+          <text class="lbl" x="420" y="209" text-anchor="middle">rows it couldn't clean</text>
+          <path class="wire-bad" d="M446,228 L420,228 L420,240" marker-end="url(#arrB)" />
+          <rect class="box bad" x="372" y="242" width="96" height="40" rx="4" />
+          <text class="badt" x="420" y="259" text-anchor="middle">rejected file</text>
+          <text class="lbl" x="420" y="273" text-anchor="middle">rows the DB refused</text>
+          <!-- bookmark loop -->
+          <path
+            class="wire-acc dash"
+            d="M221,160 L221,200 L64,200 L64,136"
+            marker-end="url(#arrA)"
+          />
+          <text class="lbl acct" x="142" y="214" text-anchor="middle">
+            next run continues from the bookmark
+          </text>
+        </svg>
+        <figcaption>
+          <b>The journey of one record, as it runs today.</b> Three separate commands, with ordinary
+          files between them. Only the reader ever touches the source. Problem rows are never
+          dropped: each desk sets them aside in a file of their own, with the reason, and carries on
+          with the rest.
+        </figcaption>
+      </figure>
+
+      <h3>Why the receipt number matters so much</h3>
+      <p>
+        Data moves are rarely clean. Connections drop, a source system returns the same record
+        twice, a job is run again by mistake. Because the receipt number is computed from the
+        record's own contents (or its natural ID, when there is one), a record that arrives twice
+        gets the <em>same</em> number twice — and your database keeps one copy. This single idea is
+        what makes it safe to re-run any step, or the whole chain, at any time.
+      </p>
+      <div class="note">
+        <p>
+          <b>House rule:</b> the receipt number is stamped the moment a record is read, never later,
+          and no later step may change it. It is the one thing that cannot be added afterwards.
+        </p>
+      </div>
+
+      <h2>Who does the work: five engines and one rulebook</h2>
+      <p>
+        Portara is not one big program. It is a set of small, independent <b>engines</b>, each with
+        one job, that all follow the same rulebook — the <em>contract</em>. Because every engine
+        reads a recipe and writes the same kind of file, anything that can run one command can run
+        them all: a person at a keyboard, a shell script, a nightly cron job, or an automation tool
+        such as n8n. That is how Portara runs today.
+      </p>
+
+      <figure>
+        <svg
+          viewBox="0 0 760 290"
+          role="img"
+          aria-label="Five engines sit on a shared contract rail: the recipe writer, the file reader, the API reader, the cleaner and the recorder. Today an outside scheduler drives them in sequence; a built-in run manager is planned and drawn dashed."
+        >
+          <defs>
+            <marker
+              id="arr2"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="8"
+              markerHeight="8"
+              orient="auto-start-reverse"
+            >
+              <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+            </marker>
+          </defs>
+          <!-- drivers -->
+          <rect class="box acc" x="150" y="16" width="200" height="46" rx="4" />
+          <text class="cap acct" x="250" y="36" text-anchor="middle">You, a script, cron, n8n</text>
+          <text class="lbl" x="250" y="52" text-anchor="middle">
+            runs the commands in order · today
+          </text>
+          <rect class="box dash" x="420" y="16" width="190" height="46" rx="4" />
+          <text class="cap" x="515" y="36" text-anchor="middle">Run manager</text>
+          <text class="lbl" x="515" y="52" text-anchor="middle">
+            built in · optional · planned (M6)
+          </text>
+          <text class="lbl" x="385" y="42" text-anchor="middle">or</text>
+          <line class="wire" x1="250" y1="62" x2="250" y2="98" marker-end="url(#arr2)" />
+          <text class="lbl" x="262" y="84" text-anchor="start">drives</text>
+          <line class="wire dash" x1="515" y1="62" x2="515" y2="98" marker-end="url(#arr2)" />
+          <text class="lbl" x="527" y="84" text-anchor="start">would drive</text>
+          <!-- contract rail -->
+          <rect class="keybox" x="20" y="100" width="720" height="16" rx="3" />
+          <text class="keyt" x="380" y="112" text-anchor="middle">
+            the contract — one rulebook every engine follows
+          </text>
+          <!-- engines -->
+          <rect class="box" x="20" y="140" width="136" height="70" rx="4" />
+          <text class="cap" x="88" y="162" text-anchor="middle">Recipe writer</text>
+          <text class="lbl" x="88" y="178" text-anchor="middle">detect · draft</text>
+          <text class="lbl" x="88" y="192" text-anchor="middle">introspect</text>
+          <rect class="box" x="172" y="140" width="136" height="70" rx="4" />
+          <text class="cap" x="240" y="162" text-anchor="middle">File reader</text>
+          <text class="lbl" x="240" y="178" text-anchor="middle">CSV · XLSX · JSON · XML</text>
+          <text class="lbl" x="240" y="192" text-anchor="middle">fixed-width · PDF tables</text>
+          <rect class="box" x="324" y="140" width="136" height="70" rx="4" />
+          <text class="cap" x="392" y="162" text-anchor="middle">API reader</text>
+          <text class="lbl" x="392" y="178" text-anchor="middle">any REST API · JSON</text>
+          <text class="lbl" x="392" y="192" text-anchor="middle">sign-in, paging, caching</text>
+          <rect class="box" x="476" y="140" width="128" height="70" rx="4" />
+          <text class="cap" x="540" y="162" text-anchor="middle">Cleaner</text>
+          <text class="lbl" x="540" y="178" text-anchor="middle">rename · convert · filter</text>
+          <text class="lbl" x="540" y="192" text-anchor="middle">categorise · scripts</text>
+          <rect class="box" x="620" y="140" width="120" height="70" rx="4" />
+          <text class="cap" x="680" y="162" text-anchor="middle">Recorder</text>
+          <text class="lbl" x="680" y="178" text-anchor="middle">Postgres · MySQL</text>
+          <text class="lbl" x="680" y="192" text-anchor="middle">CSV · JSON · NDJSON</text>
+          <!-- outputs -->
+          <line class="wire" x1="88" y1="210" x2="88" y2="242" marker-end="url(#arr2)" />
+          <text class="lbl" x="88" y="258" text-anchor="middle">a checked recipe</text>
+          <line class="wire" x1="240" y1="210" x2="240" y2="242" marker-end="url(#arr2)" />
+          <text class="lbl" x="240" y="258" text-anchor="middle">ledger file</text>
+          <line class="wire" x1="392" y1="210" x2="392" y2="242" marker-end="url(#arr2)" />
+          <text class="lbl" x="392" y="258" text-anchor="middle">the same ledger file</text>
+          <line class="wire" x1="540" y1="210" x2="540" y2="242" marker-end="url(#arr2)" />
+          <text class="lbl" x="540" y="258" text-anchor="middle">clean + failed files</text>
+          <line class="wire" x1="680" y1="210" x2="680" y2="242" marker-end="url(#arr2)" />
+          <text class="lbl" x="680" y="258" text-anchor="middle">rows in the target</text>
+        </svg>
+        <figcaption>
+          <b>Five engines, one contract.</b> The two readers produce an identical kind of file, so
+          the cleaner and the recorder cannot tell an API from a spreadsheet. A third reader, for
+          Postgres and MySQL tables, writes the same file again, and a reader for any other source
+          can be added as a plugin package. The run manager that would chain the steps on its own is
+          still on the plan; today an outside scheduler does that job, which is deliberate: the
+          chain must always work with nothing but files between the steps.
+        </figcaption>
+      </figure>
+
+      <p>
+        Every engine also publishes a <b>manifest</b>: a machine-readable description of the
+        settings it accepts, with examples. That is what lets the recipe writer interview you with
+        exactly the questions your source needs, and what lets an AI assistant draft a recipe
+        without reading the engine's code.
+      </p>
+
+      <h2>The recipe file</h2>
+      <p>
+        Each job is described in a short text file — the recipe — that says where the data comes
+        from, how to clean it, and where it goes. You rarely write one from scratch:
+        <code>portara detect</code> looks at a sample file and proposes the source part, and
+        <code>portara draft</code> runs a short interview, fills in what the sample already settles,
+        checks the result and test-drives it before saving. It never guesses silently; anything it
+        cannot decide becomes a question.
+      </p>
+      <p>
+        Before anything runs, Portara <b>checks the recipe</b> the way a spell-checker checks a
+        document: every problem is reported with the exact address of the line at fault (for example
+        <code>/target/connection: env var PG_URL is not set</code>), so it can be fixed in seconds.
+        A recipe that passes the check is the only thing an engine will ever run.
+      </p>
+
+      <h2>The ledger, and why a power cut cannot hurt it</h2>
+      <p>
+        The files between the desks share one format: a plain text file with one line per record.
+        After each batch, the engine writes a <b>checkpoint line</b> that says “everything above
+        this line is complete, and here is the bookmark to continue from.” Rows that could not be
+        processed are written in the same file as <em>failed</em> lines, so nothing is lost on the
+        way. The file is written so that a crash can only ever damage the last line being written.
+      </p>
+
+      <figure>
+        <svg
+          viewBox="0 0 760 300"
+          role="img"
+          aria-label="A ledger file shown line by line: a header, rows, a checkpoint, more rows, a checkpoint, then rows without a checkpoint marked pending, and a torn partial line marked lost."
+        >
+          <defs>
+            <marker
+              id="arr3"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="8"
+              markerHeight="8"
+              orient="auto-start-reverse"
+            >
+              <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+            </marker>
+          </defs>
+          <rect class="box" x="40" y="14" width="440" height="270" rx="4" />
+          <rect class="box faint" x="56" y="26" width="408" height="22" rx="2" />
+          <text x="66" y="41">header run 01J… · source: shop · stream: orders</text>
+          <rect class="box faint" x="56" y="54" width="408" height="22" rx="2" />
+          <text x="66" y="69">row receipt 8f3a… · €42.10 · Ada Brook</text>
+          <rect class="box faint" x="56" y="82" width="408" height="22" rx="2" />
+          <text x="66" y="97">row receipt c1d9… · €1,200.00 · Ben Okoro</text>
+          <rect class="box acc" x="56" y="110" width="408" height="22" rx="2" />
+          <text class="acct" x="66" y="125">checkpoint batch 0 · 2 rows · bookmark: 12 Sep</text>
+          <rect class="box faint" x="56" y="138" width="408" height="22" rx="2" />
+          <text x="66" y="153">row receipt 77be… · €15.00 · Chloe Marin</text>
+          <rect class="box acc" x="56" y="166" width="408" height="22" rx="2" />
+          <text class="acct" x="66" y="181">checkpoint batch 1 · 1 row · bookmark: 13 Sep</text>
+          <rect class="box faint" x="56" y="194" width="408" height="22" rx="2" />
+          <text x="66" y="209">row receipt 0a41… · €9.90 · Dev Patel</text>
+          <rect class="box faint" x="56" y="222" width="408" height="22" rx="2" />
+          <text x="66" y="237">row receipt e5c2… · €60.00 · Elena Rossi</text>
+          <path class="wire-bad" d="M56,250 L300,250 L306,258 L312,250 L318,258 L324,250" />
+          <text class="badt" x="66" y="270">row receipt 9b… ⟵ power cut here</text>
+          <path
+            class="wire"
+            d="M480,70 L520,70"
+            marker-end="url(#arr3)"
+            transform="rotate(180 500 70)"
+          />
+          <text class="cap okt" x="530" y="66">trusted</text>
+          <text class="lbl" x="530" y="81">above a checkpoint: complete</text>
+          <path
+            class="wire"
+            d="M480,215 L520,215"
+            marker-end="url(#arr3)"
+            transform="rotate(180 500 215)"
+          />
+          <text class="cap keyt" x="530" y="211">pending</text>
+          <text class="lbl" x="530" y="226">no checkpoint yet: re-read</text>
+          <text class="lbl" x="530" y="240">from bookmark 13 Sep</text>
+          <path
+            class="wire-bad"
+            d="M480,262 L520,262"
+            marker-end="url(#arr3)"
+            transform="rotate(180 500 262)"
+          />
+          <text class="cap badt" x="530" y="258">lost</text>
+          <text class="lbl" x="530" y="273">only ever the last line</text>
+        </svg>
+        <figcaption>
+          <b>Anatomy of a ledger after a crash.</b> The reader hands back everything above the last
+          checkpoint as trusted, sets the two unconfirmed rows aside as pending, and reports the
+          torn line. The next run starts from the last bookmark (13 Sep), reads those rows again,
+          and the receipt numbers make sure they are counted once. The cleaner's output files are
+          read the same way.
+        </figcaption>
+      </figure>
+
+      <h2>When things happen: a shop's orders, every morning</h2>
+      <p>
+        Here is a typical sequence for a source behind an API, such as a shop's orders, driven by a
+        short script under cron. Each step is one command; each command either finishes with a
+        report or stops with a clear reason and a numbered exit code that the script can act on.
+      </p>
+
+      <figure>
+        <svg
+          viewBox="0 0 760 230"
+          role="img"
+          aria-label="Timeline of a daily sync: a sign-in, only for a source that needs a person's approval, repeated when it expires; then every morning a sign-in check, an extract from the bookmark with overlap, a load into MySQL and a load into a dated CSV file; the first run is a backfill of fifty days."
+        >
+          <defs>
+            <marker
+              id="arr5"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+            </marker>
+            <marker
+              id="arr5k"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--key)" />
+            </marker>
+          </defs>
+          <!-- once lane -->
+          <text class="cap" x="20" y="44">Once</text>
+          <text class="lbl" x="20" y="60">when it expires</text>
+          <rect class="keybox" x="150" y="28" width="150" height="30" rx="3" />
+          <text class="keyt" x="225" y="47" text-anchor="middle">sign in, if needed</text>
+          <text class="lbl" x="310" y="47" text-anchor="start">
+            portara auth · browser approval, session saved
+          </text>
+          <!-- first run -->
+          <text class="cap" x="20" y="104">First run</text>
+          <text class="lbl" x="20" y="120">a backfill</text>
+          <rect class="box acc" x="150" y="88" width="330" height="30" rx="3" />
+          <text class="acct" x="315" y="107" text-anchor="middle">
+            extract --since 50d → load MySQL → load CSV
+          </text>
+          <line class="wire-key" x1="480" y1="82" x2="480" y2="124" />
+          <text class="keyt lbl" x="480" y="138" text-anchor="middle">bookmark</text>
+          <!-- daily lane -->
+          <text class="cap" x="20" y="176">Every morning</text>
+          <text class="lbl" x="20" y="192">06:15, under cron</text>
+          <rect class="box" x="150" y="160" width="84" height="30" rx="3" />
+          <text x="192" y="179" text-anchor="middle">signed in?</text>
+          <line class="wire" x1="234" y1="175" x2="256" y2="175" marker-end="url(#arr5)" />
+          <rect class="keybox" x="258" y="160" width="18" height="30" rx="2" />
+          <rect class="box acc" x="258" y="160" width="150" height="30" rx="3" fill="none" />
+          <text class="acct" x="340" y="179" text-anchor="middle">extract new rows</text>
+          <line class="wire" x1="408" y1="175" x2="430" y2="175" marker-end="url(#arr5)" />
+          <rect class="box" x="432" y="160" width="92" height="30" rx="3" />
+          <text x="478" y="179" text-anchor="middle">load MySQL</text>
+          <line class="wire" x1="524" y1="175" x2="546" y2="175" marker-end="url(#arr5)" />
+          <rect class="box" x="548" y="160" width="92" height="30" rx="3" />
+          <text x="594" y="179" text-anchor="middle">load CSV</text>
+          <line
+            class="wire-key"
+            x1="408"
+            y1="154"
+            x2="408"
+            y2="196"
+            marker-end="url(#arr5k)"
+            transform="rotate(0)"
+          />
+          <text class="keyt lbl" x="408" y="210" text-anchor="middle">bookmark moves</text>
+          <!-- legend -->
+          <rect class="keybox" x="150" y="214" width="14" height="10" />
+          <text class="lbl" x="170" y="223">
+            re-read on purpose (overlap) — receipt numbers make it harmless
+          </text>
+          <text class="lbl badt" x="192" y="204" text-anchor="middle">no → stop, exit 4</text>
+        </svg>
+        <figcaption>
+          <b>A day in the life of a sync.</b> The sign-in is the only step that needs a person, and
+          only a connector with a browser approval has one; a source that signs in with a key in the
+          recipe skips it. Each morning the script checks the sign-in first (an expired one stops
+          the run with instructions and exit code 4, never a retry storm), extracts from the
+          bookmark with a small deliberate overlap, and records the rows twice, with two recipes
+          that share the source: into MySQL, merging on the receipt number, and into a dated CSV
+          file. Re-running the same morning is harmless: the API's reply is served from the cache
+          and the merge changes nothing.
+        </figcaption>
+      </figure>
+
+      <ol class="steps">
+        <li>
+          <b>Sign in</b> (only for a connector with a browser approval; once, then whenever the
+          session expires) — <code>portara auth</code> opens the approval page and stores the
+          session on disk. Such a source cannot be read without it.
+        </li>
+        <li>
+          <b>Read</b> (every run) — <code>portara extract</code> asks the source only for what is
+          new since the bookmark, stamps every row, and writes the ledger. An API's replies are
+          cached, so a repeat run spends none of its daily call allowance.
+        </li>
+        <li>
+          <b>Clean</b> (optional) — <code>portara transform</code> applies the recipe's rules:
+          rename, convert text to proper amounts and dates, drop rows you do not want, categorise by
+          rules, look values up in a small table, run a script of your own. An optional step asks an
+          AI model to categorise what the rules left over. Rows that fail a step go to the failed
+          file.
+        </li>
+        <li>
+          <b>Record</b> (every run) — <code>portara load</code> writes into a Postgres or MySQL
+          table, creating or widening it as needed, or into a file. A <code>--dry-run</code> first
+          shows exactly what it would change without touching anything.
+        </li>
+      </ol>
+
+      <h2>Two ways to use the same recipe</h2>
+      <p>
+        The same recipe can be run <b>once</b>, to move a dataset and prove it arrived, or
+        <b>on a schedule</b>, to keep a database up to date. Nothing changes in the recipe. The
+        difference is in how the bookmark is used.
+      </p>
+
+      <figure>
+        <svg
+          viewBox="0 0 760 230"
+          role="img"
+          aria-label="Two lanes: a migration runs once from start to finish; a sync runs nightly, each run starting a little before the previous bookmark so the overlap is re-read and absorbed by receipt numbers."
+        >
+          <defs>
+            <marker
+              id="arr6"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+            </marker>
+          </defs>
+          <line class="wire faint" x1="150" y1="200" x2="740" y2="200" />
+          <text class="lbl" x="150" y="218" text-anchor="middle">Mon</text>
+          <text class="lbl" x="298" y="218" text-anchor="middle">Tue</text>
+          <text class="lbl" x="446" y="218" text-anchor="middle">Wed</text>
+          <text class="lbl" x="594" y="218" text-anchor="middle">Thu</text>
+          <text class="lbl" x="740" y="218" text-anchor="middle">Fri</text>
+          <text class="cap" x="20" y="60">Migration</text>
+          <text class="lbl" x="20" y="76">run once, check, stop</text>
+          <rect class="box acc" x="150" y="44" width="420" height="28" rx="3" />
+          <text class="acct" x="360" y="62" text-anchor="middle">
+            one run: all history (--since) → recorded
+          </text>
+          <line class="wire" x1="570" y1="58" x2="596" y2="58" marker-end="url(#arr6)" />
+          <text class="cap okt" x="604" y="62">finished</text>
+          <text class="cap" x="20" y="130">Sync</text>
+          <text class="lbl" x="20" y="146">every night, continue</text>
+          <rect class="box acc" x="150" y="114" width="130" height="28" rx="3" />
+          <text class="acct" x="215" y="132" text-anchor="middle">run 1</text>
+          <line class="wire-key" x1="280" y1="108" x2="280" y2="150" />
+          <text class="keyt lbl" x="280" y="164" text-anchor="middle">bookmark</text>
+          <rect class="keybox" x="256" y="114" width="24" height="28" rx="2" />
+          <rect class="box acc" x="256" y="114" width="172" height="28" rx="3" fill="none" />
+          <text class="acct" x="354" y="132" text-anchor="middle">run 2</text>
+          <line class="wire-key" x1="428" y1="108" x2="428" y2="150" />
+          <text class="keyt lbl" x="428" y="164" text-anchor="middle">bookmark</text>
+          <rect class="keybox" x="404" y="114" width="24" height="28" rx="2" />
+          <rect class="box acc" x="404" y="114" width="172" height="28" rx="3" fill="none" />
+          <text class="acct" x="502" y="132" text-anchor="middle">run 3</text>
+          <line class="wire-key" x1="576" y1="108" x2="576" y2="150" />
+          <text class="keyt lbl" x="576" y="164" text-anchor="middle">bookmark</text>
+          <rect class="keybox" x="552" y="114" width="24" height="28" rx="2" />
+          <rect class="box acc dash" x="552" y="114" width="172" height="28" rx="3" fill="none" />
+          <text class="acct" x="650" y="132" text-anchor="middle">run 4 (tonight)</text>
+          <rect class="keybox" x="150" y="176" width="14" height="10" />
+          <text class="lbl" x="170" y="185">
+            re-read on purpose (overlap) — receipt numbers make it harmless
+          </text>
+        </svg>
+        <figcaption>
+          <b>Migration versus sync.</b> A migration is one run that reads all history and stops. A
+          sync is the same machinery run nightly: each run starts slightly <em>before</em> the last
+          bookmark so late-arriving records are not missed, and the re-read slice is absorbed by the
+          receipt numbers. Today the schedule is cron's job; the planned run manager will add a
+          check that the counts in source and target agree before it calls a migration finished.
+        </figcaption>
+      </figure>
+
+      <h2>When a record is bad</h2>
+      <p>
+        Some records will always be wrong: a date that cannot be read, an amount in the wrong
+        format, a name that is too long for the target column. Portara never stops the whole job for
+        one bad record, and it never throws the record away either.
+      </p>
+
+      <figure>
+        <svg
+          viewBox="0 0 760 230"
+          role="img"
+          aria-label="A batch of records splits at the cleaner: good records go on to the database; bad ones go to a failed file with the reason. After the recipe or the data is fixed, the chain is re-run and the receipt numbers prevent duplicates."
+        >
+          <defs>
+            <marker
+              id="arr7"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="8"
+              markerHeight="8"
+              orient="auto-start-reverse"
+            >
+              <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+            </marker>
+            <marker
+              id="arr7b"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="8"
+              markerHeight="8"
+              orient="auto-start-reverse"
+            >
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--danger)" />
+            </marker>
+            <marker
+              id="arr7k"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="8"
+              markerHeight="8"
+              orient="auto-start-reverse"
+            >
+              <path d="M0,0 L10,5 L0,10 z" fill="var(--key)" />
+            </marker>
+          </defs>
+          <rect class="box" x="24" y="60" width="150" height="90" rx="4" />
+          <text class="cap" x="99" y="84" text-anchor="middle">Batch of 1,000</text>
+          <text class="lbl" x="99" y="104" text-anchor="middle">997 fine</text>
+          <text class="lbl badt" x="99" y="122" text-anchor="middle">3 unreadable</text>
+          <line class="wire" x1="174" y1="90" x2="440" y2="90" marker-end="url(#arr7)" />
+          <text class="lbl" x="307" y="80" text-anchor="middle">
+            997 written, merged on receipt no.
+          </text>
+          <rect class="box" x="442" y="66" width="120" height="48" rx="4" />
+          <text class="cap" x="502" y="95" text-anchor="middle">Your DB</text>
+          <path class="wire-bad" d="M174,130 L250,130 L250,168 L300,168" marker-end="url(#arr7b)" />
+          <text class="lbl badt" x="212" y="122" text-anchor="middle">3 set aside</text>
+          <rect class="box bad" x="302" y="146" width="150" height="46" rx="4" />
+          <text class="cap badt" x="377" y="166" text-anchor="middle">Failed file</text>
+          <text class="lbl" x="377" y="182" text-anchor="middle">record + step + reason</text>
+          <path class="wire-key" d="M452,169 L640,169 L640,114" marker-end="url(#arr7k)" />
+          <text class="lbl keyt" x="546" y="160" text-anchor="middle">
+            fix the recipe or the data, re-run
+          </text>
+          <text class="lbl keyt" x="546" y="185" text-anchor="middle">
+            same receipt no. ⇒ no duplicate
+          </text>
+          <line class="wire" x1="562" y1="90" x2="640" y2="90" />
+          <path class="wire" d="M640,90 L640,114" />
+          <text class="lbl" x="377" y="214" text-anchor="middle">
+            exit code stays 0 — bad rows are data, not a crash
+          </text>
+        </svg>
+        <figcaption>
+          <b>Failed rows are set aside, not lost.</b> Each desk has its own file for them: the
+          reader's rejects (rows it could not parse), the cleaner's failed file (rows that broke a
+          rule, with the step named), and the recorder's rejected file (rows the database refused).
+          Fix the cause and re-run; the receipt numbers make the re-run free of duplicates. A tidy
+          table of these rows with one-click retry and write-off is part of the planned run manager.
+        </figcaption>
+      </figure>
+
+      <h2>Where things stand</h2>
+      <div class="tablewrap">
+        <table class="status">
+          <tr>
+            <th>Step</th>
+            <th>What it delivers</th>
+            <th>Status</th>
+          </tr>
+          <tr>
+            <td>M0</td>
+            <td>
+              The rulebook, the ledger format, the recipe checker, the test every engine must pass
+            </td>
+            <td class="done">Done</td>
+          </tr>
+          <tr>
+            <td>M1</td>
+            <td>
+              API reader: any REST API that returns JSON, with sign-in, paging, a rate limit and a
+              disk cache
+            </td>
+            <td class="done">Done</td>
+          </tr>
+          <tr>
+            <td>M2 · M2.5</td>
+            <td>
+              File reader: CSV, Excel, JSON, fixed-width, XML, PDF tables; <code>detect</code>; a
+              field map in the recipe that reshapes a file without code
+            </td>
+            <td class="done">Done</td>
+          </tr>
+          <tr>
+            <td>M3</td>
+            <td>
+              Recipe writer: <code>draft</code> interview and <code>introspect</code> profiles
+            </td>
+            <td class="done">Done</td>
+          </tr>
+          <tr>
+            <td>M4</td>
+            <td>
+              Cleaner: <code>transform</code> with rename, convert, filter, categorise, look up,
+              scripts
+            </td>
+            <td class="done">Done</td>
+          </tr>
+          <tr>
+            <td>M5</td>
+            <td>
+              Recorder: <code>load</code> into Postgres, MySQL or files; the whole chain proven by
+              script
+            </td>
+            <td class="done">Done</td>
+          </tr>
+          <tr>
+            <td>M5.5</td>
+            <td>
+              Backfills with <code>extract --since</code> and the first daily sync, chained by a
+              script under cron
+            </td>
+            <td class="done">Done</td>
+          </tr>
+          <tr>
+            <td>M5.75</td>
+            <td>
+              Database reader: read a MySQL or Postgres table as a source, paging with a keyset
+              bookmark
+            </td>
+            <td class="done">Done</td>
+          </tr>
+          <tr>
+            <td>M7a</td>
+            <td>
+              AI categorisation: an optional <code>llm-classify</code> step in
+              <code>transform</code>; a row the model cannot place is kept and marked for review,
+              never dropped
+            </td>
+            <td class="done">Done</td>
+          </tr>
+          <tr>
+            <td>Plugins</td>
+            <td>
+              Connectors from packages: a recipe names a package under <code>plugins:</code> and its
+              engines work like the built-in ones
+            </td>
+            <td class="done">Done</td>
+          </tr>
+          <tr>
+            <td>M7b</td>
+            <td>
+              An assistant interface (MCP), so an AI assistant can draft recipes by calling
+              Portara's own commands
+            </td>
+            <td class="todo">Planned</td>
+          </tr>
+          <tr>
+            <td>M6</td>
+            <td>
+              The optional run manager: chains the steps itself, resumes after a crash, keeps the
+              failed-row table with retry and write-off, checks counts, runs the schedule
+            </td>
+            <td class="todo">Planned</td>
+          </tr>
+          <tr>
+            <td>M8</td>
+            <td>Documentation site and public release</td>
+            <td class="todo">Planned</td>
+          </tr>
+        </table>
+      </div>
+
+      <h3>How much of it has met real data</h3>
+      <ul class="plain">
+        <li>
+          <b>Proven end to end by script:</b> extract, transform and load into Postgres, run twice
+          over overlapping data with stable counts and no duplicate; a 100,000-row Postgres table
+          read as a source and merged into a second table.
+        </li>
+        <li><b>Proven on real files:</b> the CSV, Excel and JSON readers.</li>
+        <li>
+          <b>Proven against recordings and test containers only:</b> the API reader (recorded
+          responses and a local test server), MySQL as source and target (a MySQL 8 container), the
+          AI step (recorded answers) and plugin loading (a test plugin).
+        </li>
+        <li>
+          <b>Proven on test-built files only:</b> fixed-width, XML and PDF readers. The first real
+          file of each kind should be read with bad rows set aside and checked by hand.
+        </li>
+      </ul>
+
+      <div class="planned">
+        <p>
+          <b>Before the release:</b> nothing is published to the package registry yet; today you
+          clone the repository and build it. The packages will be published under the
+          <code>@portara-io</code> name.
+        </p>
+      </div>
+
+      <h2>Checking your work, and when things fail</h2>
+      <ul class="plain">
+        <li>
+          <b>Check before you run.</b> <code>portara validate recipe.yml</code> points at the exact
+          line of any mistake, including in the cleaning rules.
+        </li>
+        <li>
+          <b>Every command speaks machine too.</b> Add <code>--json</code> and the report is one
+          document with stable fields, made for scripts and monitors.
+        </li>
+        <li>
+          <b>Exit codes are a promise:</b> <code>0</code> worked · <code>1</code> the run failed ·
+          <code>2</code> it was called wrong · <code>3</code> the recipe or input is invalid ·
+          <code>4</code> sign-in needed. A cron job or n8n node can branch on these alone.
+        </li>
+        <li>
+          <b>Bad rows are data, not errors.</b> They land in their own files and in the report's
+          counts; the exit code stays <code>0</code>. A failure that does stop the run always says
+          why and, where it can, what to do.
+        </li>
+      </ul>
+
+      <h2>Plain words, technical words</h2>
+      <dl class="terms">
+        <dt>Receipt number</dt>
+        <dd>
+          <code>idempotencyKey</code> — a fingerprint computed from the record; identical records
+          get identical keys. Never changed after extraction.
+        </dd>
+        <dt>Bookmark</dt>
+        <dd>
+          <code>cursor</code> — how far a source has been read; saved after every batch, kept
+          between runs in a cursor file.
+        </dd>
+        <dt>Re-read slice</dt>
+        <dd>
+          <code>overlap</code> — the deliberate re-reading of a little history on every sync run.
+        </dd>
+        <dt>Ledger / record file</dt>
+        <dd>
+          <code>NDJSON</code> — one JSON record per line, with checkpoint lines; the file every
+          engine reads and writes.
+        </dd>
+        <dt>Checkpoint line</dt>
+        <dd><code>batch</code> record — marks a batch complete and carries its cursor.</dd>
+        <dt>Recipe</dt>
+        <dd>
+          the pipeline YAML file: source, transforms, target. Checked by
+          <code>portara validate</code>.
+        </dd>
+        <dt>Rulebook</dt>
+        <dd>
+          the <code>@portara-io/core</code> contract — types and JSON Schemas every engine
+          implements.
+        </dd>
+        <dt>Reader</dt>
+        <dd>
+          a source engine (<code>connector-rest</code>, <code>connector-files</code>,
+          <code>connector-sql</code>); the <code>extract</code> command.
+        </dd>
+        <dt>Recipe writer</dt>
+        <dd>
+          <code>config-build</code> — <code>detect</code>, <code>draft</code>,
+          <code>introspect</code>.
+        </dd>
+        <dt>Cleaner</dt>
+        <dd>the transform engine; the <code>transform</code> command.</dd>
+        <dt>Recorder</dt>
+        <dd>
+          the load engine and the destinations; the <code>load</code> command. <code>merge</code> is
+          a true upsert.
+        </dd>
+        <dt>Failed / rejected file</dt>
+        <dd>
+          the failed-stream NDJSON files written by each step; the future
+          <code>row_exceptions</code> table.
+        </dd>
+        <dt>Run manager</dt>
+        <dd>
+          the binder — the planned run state machine that chains the steps, resumes, reconciles and
+          schedules.
+        </dd>
+        <dt>Manifest</dt>
+        <dd>
+          <code>ConnectorManifest</code> — an engine's self-description of its settings and
+          abilities.
+        </dd>
+        <dt>Plugin</dt>
+        <dd>
+          a package that adds engines to Portara; a recipe names it under <code>plugins:</code>.
+        </dd>
+      </dl>
+
+      <footer>
+        In the repository: <em>docs/guides/portara-in-plain-english.md</em> (a longer tour with
+        commands you can type), <em>docs/guides/overview-and-how-to.md</em> (every command and
+        option), <em>specs/engine-contract.md</em> and <em>AGENTS.md</em> (the engineering detail).
+      </footer>
+    </main>
+  </body>
+</html>
